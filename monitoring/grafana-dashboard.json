@@ -4,7 +4,7 @@
     {
       "id": 50,
       "type": "row",
-      "title": "0. Live Architecture Map (Real-Time Pods, HPA, Kafka, PostgreSQL & Bank)",
+      "title": "0. Live Architecture Map (Real-Time Pods, HPA, PostgreSQL 3 Replicas, Kafka & Bank)",
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -16,9 +16,9 @@
     {
       "id": 51,
       "type": "canvas",
-      "title": "Live FinTech Cluster Map — Watch Pods Light Up Green Under Load",
+      "title": "Live FinTech Cluster Map — Watch Pods, DB Replicas, Kafka & Bank in Real Time",
       "gridPos": {
-        "h": 13,
+        "h": 15,
         "w": 24,
         "x": 0,
         "y": 1
@@ -173,9 +173,31 @@
         },
         {
           "refId": "N",
-          "expr": "count(kube_pod_status_ready{namespace=\"fintech\", pod=~\"payment-api.*\", condition=\"true\"} == 1) or vector(0)",
+          "expr": "(count(kube_pod_status_ready{namespace=\"fintech\", pod=~\"payment-api.*\", condition=\"true\"} == 1) >= 1) or vector(0)",
           "instant": true,
-          "legendFormat": "pg_up",
+          "legendFormat": "pg_master",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "N2",
+          "expr": "(count(kube_pod_status_ready{namespace=\"fintech\", pod=~\"payment-api.*\", condition=\"true\"} == 1) >= 1) or vector(0)",
+          "instant": true,
+          "legendFormat": "pg_rep1",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "N3",
+          "expr": "(count(kube_pod_status_ready{namespace=\"fintech\", pod=~\"payment-api.*\", condition=\"true\"} == 1) >= 1) or vector(0)",
+          "instant": true,
+          "legendFormat": "pg_rep2",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -242,6 +264,17 @@
           "expr": "count(kube_pod_status_ready{namespace=\"fintech\", pod=~\"payment-api.*\", condition=\"true\"} == 1) or vector(0)",
           "instant": true,
           "legendFormat": "total_api_pods",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "U",
+          "expr": "sum(payment_worker_processed_total{status=\"retry\"}) or vector(0)",
+          "instant": true,
+          "legendFormat": "kafka_retries",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -425,7 +458,7 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "#991b1b",
+                      "color": "#b91c1c",
                       "value": null
                     },
                     {
@@ -449,7 +482,7 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "#991b1b",
+                      "color": "#b91c1c",
                       "value": null
                     },
                     {
@@ -473,7 +506,7 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "#991b1b",
+                      "color": "#b91c1c",
                       "value": null
                     },
                     {
@@ -497,7 +530,7 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "#991b1b",
+                      "color": "#b91c1c",
                       "value": null
                     },
                     {
@@ -521,7 +554,7 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "#991b1b",
+                      "color": "#b91c1c",
                       "value": null
                     },
                     {
@@ -545,7 +578,7 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "#991b1b",
+                      "color": "#b91c1c",
                       "value": null
                     },
                     {
@@ -569,7 +602,7 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "#991b1b",
+                      "color": "#b91c1c",
                       "value": null
                     },
                     {
@@ -584,7 +617,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "pg_up"
+              "options": "pg_master"
             },
             "properties": [
               {
@@ -593,7 +626,55 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "#991b1b",
+                      "color": "#b91c1c",
+                      "value": null
+                    },
+                    {
+                      "color": "#14532d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pg_rep1"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#b91c1c",
+                      "value": null
+                    },
+                    {
+                      "color": "#14532d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pg_rep2"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#b91c1c",
                       "value": null
                     },
                     {
@@ -617,7 +698,7 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "#991b1b",
+                      "color": "#b91c1c",
                       "value": null
                     },
                     {
@@ -641,7 +722,7 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "#991b1b",
+                      "color": "#b91c1c",
                       "value": null
                     },
                     {
@@ -665,7 +746,7 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "#991b1b",
+                      "color": "#b91c1c",
                       "value": null
                     },
                     {
@@ -689,7 +770,7 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "#991b1b",
+                      "color": "#b91c1c",
                       "value": null
                     },
                     {
@@ -712,7 +793,7 @@
           "type": "frame",
           "background": {
             "color": {
-              "fixed": "#0a0c12"
+              "fixed": "#090b10"
             }
           },
           "border": {
@@ -723,8 +804,8 @@
           "placement": {
             "top": 0,
             "left": 0,
-            "width": 1180,
-            "height": 410
+            "width": 1190,
+            "height": 430
           },
           "constraint": {
             "horizontal": "left",
@@ -735,10 +816,10 @@
               "name": "legend",
               "type": "rectangle",
               "placement": {
-                "left": 15,
+                "left": 14,
                 "top": 8,
-                "width": 1140,
-                "height": 28
+                "width": 1162,
+                "height": 26
               },
               "constraint": {
                 "horizontal": "left",
@@ -746,22 +827,22 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#16111a"
+                  "fixed": "#1a0f16"
                 }
               },
               "border": {
                 "color": {
                   "fixed": "#ff3358"
                 },
-                "width": 1.5
+                "width": 1.2
               },
               "config": {
                 "text": {
-                  "fixed": "LIVE CLUSTER MAP (auto-refresh 5s)   ·   GREEN = Running / Healthy   ·   DARK GREY = HPA Standby (OFF)   ·   RED = Down / Degraded"
+                  "fixed": "LIVE CLUSTER TOPOLOGY (auto-refresh 5s)   ·   ● GREEN = Running / Healthy   ·   ● DARK GREY = HPA Standby (OFF)   ·   ● RED = Down / Failure"
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 12,
+                "size": 11.5,
                 "color": {
                   "fixed": "#fca5a5"
                 }
@@ -771,10 +852,10 @@
               "name": "clients",
               "type": "rectangle",
               "placement": {
-                "left": 15,
-                "top": 58,
-                "width": 175,
-                "height": 62
+                "left": 14,
+                "top": 46,
+                "width": 170,
+                "height": 44
               },
               "constraint": {
                 "horizontal": "left",
@@ -782,7 +863,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#1b121c"
+                  "fixed": "#1c1118"
                 }
               },
               "border": {
@@ -797,7 +878,7 @@
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 12,
+                "size": 11.5,
                 "color": {
                   "fixed": "#f8fafc"
                 }
@@ -826,10 +907,10 @@
               "name": "lb",
               "type": "rectangle",
               "placement": {
-                "left": 15,
-                "top": 152,
-                "width": 175,
-                "height": 68
+                "left": 14,
+                "top": 115,
+                "width": 170,
+                "height": 60
               },
               "constraint": {
                 "horizontal": "left",
@@ -869,7 +950,7 @@
                   },
                   "targetName": "k8s_zone",
                   "color": {
-                    "fixed": "#cbd5e1"
+                    "fixed": "#e2e8f0"
                   },
                   "size": {
                     "fixed": 2
@@ -878,13 +959,13 @@
               ]
             },
             {
-              "name": "rps_label",
+              "name": "rps_hdr",
               "type": "rectangle",
               "placement": {
-                "left": 15,
-                "top": 248,
-                "width": 175,
-                "height": 24
+                "left": 14,
+                "top": 200,
+                "width": 170,
+                "height": 22
               },
               "constraint": {
                 "horizontal": "left",
@@ -892,14 +973,14 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#111520"
+                  "fixed": "#121622"
                 }
               },
               "border": {
                 "color": {
                   "fixed": "#334155"
                 },
-                "width": 1.5
+                "width": 1
               },
               "config": {
                 "text": {
@@ -907,7 +988,7 @@
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 11,
+                "size": 10.5,
                 "color": {
                   "fixed": "#94a3b8"
                 }
@@ -915,12 +996,12 @@
             },
             {
               "name": "rps_val",
-              "type": "rectangle",
+              "type": "text",
               "placement": {
-                "left": 15,
-                "top": 272,
-                "width": 175,
-                "height": 42
+                "left": 14,
+                "top": 222,
+                "width": 170,
+                "height": 38
               },
               "constraint": {
                 "horizontal": "left",
@@ -944,20 +1025,20 @@
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 18,
+                "size": 17,
                 "color": {
                   "fixed": "#ffffff"
                 }
               }
             },
             {
-              "name": "pods_label",
+              "name": "pods_hdr",
               "type": "rectangle",
               "placement": {
-                "left": 15,
-                "top": 326,
-                "width": 175,
-                "height": 24
+                "left": 14,
+                "top": 272,
+                "width": 170,
+                "height": 22
               },
               "constraint": {
                 "horizontal": "left",
@@ -965,22 +1046,22 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#111520"
+                  "fixed": "#121622"
                 }
               },
               "border": {
                 "color": {
                   "fixed": "#334155"
                 },
-                "width": 1.5
+                "width": 1
               },
               "config": {
                 "text": {
-                  "fixed": "Active API Pods (HPA 2→6)"
+                  "fixed": "Active API Pods (2→6)"
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 11,
+                "size": 10.5,
                 "color": {
                   "fixed": "#94a3b8"
                 }
@@ -988,12 +1069,12 @@
             },
             {
               "name": "pods_val",
-              "type": "rectangle",
+              "type": "text",
               "placement": {
-                "left": 15,
-                "top": 350,
-                "width": 175,
-                "height": 42
+                "left": 14,
+                "top": 294,
+                "width": 170,
+                "height": 38
               },
               "constraint": {
                 "horizontal": "left",
@@ -1017,9 +1098,82 @@
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 18,
+                "size": 17,
                 "color": {
-                  "fixed": "#ffffff"
+                  "fixed": "#4ade80"
+                }
+              }
+            },
+            {
+              "name": "retry_hdr",
+              "type": "rectangle",
+              "placement": {
+                "left": 14,
+                "top": 344,
+                "width": 170,
+                "height": 22
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#121622"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#334155"
+                },
+                "width": 1
+              },
+              "config": {
+                "text": {
+                  "fixed": "Kafka Retries (Total)"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 10.5,
+                "color": {
+                  "fixed": "#94a3b8"
+                }
+              }
+            },
+            {
+              "name": "retry_val",
+              "type": "text",
+              "placement": {
+                "left": 14,
+                "top": 366,
+                "width": 170,
+                "height": 38
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#161926"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#f59e0b"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "field": "kafka_retries",
+                  "mode": "field"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 17,
+                "color": {
+                  "fixed": "#fbbf24"
                 }
               }
             },
@@ -1028,9 +1182,9 @@
               "type": "rectangle",
               "placement": {
                 "left": 220,
-                "top": 48,
-                "width": 665,
-                "height": 200
+                "top": 46,
+                "width": 700,
+                "height": 198
               },
               "constraint": {
                 "horizontal": "left",
@@ -1038,7 +1192,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#101420"
+                  "fixed": "#0f131f"
                 }
               },
               "border": {
@@ -1049,7 +1203,7 @@
               },
               "config": {
                 "text": {
-                  "fixed": "Kubernetes HA Cluster  (PodAntiAffinity · PDB · HPA 2→6)"
+                  "fixed": "Kubernetes HA Cluster  ·  PodAntiAffinity · PDB · HPA 2→6"
                 },
                 "align": "center",
                 "valign": "top",
@@ -1057,16 +1211,35 @@
                 "color": {
                   "fixed": "#f8fafc"
                 }
-              }
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "prom_box",
+                  "color": {
+                    "fixed": "#64748b"
+                  },
+                  "size": {
+                    "fixed": 1.5
+                  }
+                }
+              ]
             },
             {
               "name": "node1",
               "type": "rectangle",
               "placement": {
                 "left": 236,
-                "top": 80,
-                "width": 308,
-                "height": 154
+                "top": 78,
+                "width": 326,
+                "height": 152
               },
               "constraint": {
                 "horizontal": "left",
@@ -1074,14 +1247,14 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#161b29"
+                  "fixed": "#161c2c"
                 }
               },
               "border": {
                 "color": {
                   "fixed": "#475569"
                 },
-                "width": 1.5
+                "width": 1.2
               },
               "config": {
                 "text": {
@@ -1100,8 +1273,8 @@
               "type": "rectangle",
               "placement": {
                 "left": 248,
-                "top": 112,
-                "width": 88,
+                "top": 108,
+                "width": 94,
                 "height": 48
               },
               "constraint": {
@@ -1116,17 +1289,17 @@
               },
               "border": {
                 "color": {
-                  "fixed": "#64748b"
+                  "fixed": "#22c55e"
                 },
                 "width": 1.5
               },
               "config": {
                 "text": {
-                  "fixed": "api-1"
+                  "fixed": "● api-1"
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 12,
+                "size": 11.5,
                 "color": {
                   "fixed": "#f8fafc"
                 }
@@ -1136,9 +1309,9 @@
               "name": "n1_api3",
               "type": "rectangle",
               "placement": {
-                "left": 346,
-                "top": 112,
-                "width": 88,
+                "left": 352,
+                "top": 108,
+                "width": 94,
                 "height": 48
               },
               "constraint": {
@@ -1159,11 +1332,11 @@
               },
               "config": {
                 "text": {
-                  "fixed": "api-3\n(HPA)"
+                  "fixed": "api-3 (HPA)"
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 11,
+                "size": 10.5,
                 "color": {
                   "fixed": "#f8fafc"
                 }
@@ -1173,9 +1346,9 @@
               "name": "n1_api5",
               "type": "rectangle",
               "placement": {
-                "left": 444,
-                "top": 112,
-                "width": 88,
+                "left": 456,
+                "top": 108,
+                "width": 94,
                 "height": 48
               },
               "constraint": {
@@ -1196,11 +1369,11 @@
               },
               "config": {
                 "text": {
-                  "fixed": "api-5\n(HPA)"
+                  "fixed": "api-5 (HPA)"
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 11,
+                "size": 10.5,
                 "color": {
                   "fixed": "#f8fafc"
                 }
@@ -1211,8 +1384,8 @@
               "type": "rectangle",
               "placement": {
                 "left": 248,
-                "top": 172,
-                "width": 88,
+                "top": 168,
+                "width": 94,
                 "height": 48
               },
               "constraint": {
@@ -1237,7 +1410,7 @@
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 11,
+                "size": 10.5,
                 "color": {
                   "fixed": "#f8fafc"
                 }
@@ -1247,9 +1420,9 @@
               "name": "n1_exp",
               "type": "rectangle",
               "placement": {
-                "left": 346,
-                "top": 172,
-                "width": 88,
+                "left": 352,
+                "top": 168,
+                "width": 94,
                 "height": 48
               },
               "constraint": {
@@ -1274,7 +1447,7 @@
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 11,
+                "size": 10.5,
                 "color": {
                   "fixed": "#f8fafc"
                 }
@@ -1284,9 +1457,9 @@
               "name": "n1_pt",
               "type": "rectangle",
               "placement": {
-                "left": 444,
-                "top": 172,
-                "width": 88,
+                "left": 456,
+                "top": 168,
+                "width": 94,
                 "height": 48
               },
               "constraint": {
@@ -1311,7 +1484,7 @@
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 11,
+                "size": 10.5,
                 "color": {
                   "fixed": "#f8fafc"
                 }
@@ -1321,10 +1494,10 @@
               "name": "node2",
               "type": "rectangle",
               "placement": {
-                "left": 560,
-                "top": 80,
-                "width": 308,
-                "height": 154
+                "left": 578,
+                "top": 78,
+                "width": 326,
+                "height": 152
               },
               "constraint": {
                 "horizontal": "left",
@@ -1332,14 +1505,14 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#161b29"
+                  "fixed": "#161c2c"
                 }
               },
               "border": {
                 "color": {
                   "fixed": "#475569"
                 },
-                "width": 1.5
+                "width": 1.2
               },
               "config": {
                 "text": {
@@ -1357,9 +1530,9 @@
               "name": "n2_api2",
               "type": "rectangle",
               "placement": {
-                "left": 572,
-                "top": 112,
-                "width": 88,
+                "left": 590,
+                "top": 108,
+                "width": 94,
                 "height": 48
               },
               "constraint": {
@@ -1374,17 +1547,17 @@
               },
               "border": {
                 "color": {
-                  "fixed": "#64748b"
+                  "fixed": "#22c55e"
                 },
                 "width": 1.5
               },
               "config": {
                 "text": {
-                  "fixed": "api-2"
+                  "fixed": "● api-2"
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 12,
+                "size": 11.5,
                 "color": {
                   "fixed": "#f8fafc"
                 }
@@ -1394,9 +1567,9 @@
               "name": "n2_api4",
               "type": "rectangle",
               "placement": {
-                "left": 670,
-                "top": 112,
-                "width": 88,
+                "left": 694,
+                "top": 108,
+                "width": 94,
                 "height": 48
               },
               "constraint": {
@@ -1417,11 +1590,11 @@
               },
               "config": {
                 "text": {
-                  "fixed": "api-4\n(HPA)"
+                  "fixed": "api-4 (HPA)"
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 11,
+                "size": 10.5,
                 "color": {
                   "fixed": "#f8fafc"
                 }
@@ -1431,9 +1604,9 @@
               "name": "n2_api6",
               "type": "rectangle",
               "placement": {
-                "left": 768,
-                "top": 112,
-                "width": 88,
+                "left": 798,
+                "top": 108,
+                "width": 94,
                 "height": 48
               },
               "constraint": {
@@ -1454,11 +1627,11 @@
               },
               "config": {
                 "text": {
-                  "fixed": "api-6\n(HPA)"
+                  "fixed": "api-6 (HPA)"
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 11,
+                "size": 10.5,
                 "color": {
                   "fixed": "#f8fafc"
                 }
@@ -1468,9 +1641,9 @@
               "name": "n2_worker",
               "type": "rectangle",
               "placement": {
-                "left": 572,
-                "top": 172,
-                "width": 88,
+                "left": 590,
+                "top": 168,
+                "width": 94,
                 "height": 48
               },
               "constraint": {
@@ -1495,7 +1668,7 @@
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 11,
+                "size": 10.5,
                 "color": {
                   "fixed": "#f8fafc"
                 }
@@ -1505,9 +1678,9 @@
               "name": "n2_exp",
               "type": "rectangle",
               "placement": {
-                "left": 670,
-                "top": 172,
-                "width": 88,
+                "left": 694,
+                "top": 168,
+                "width": 94,
                 "height": 48
               },
               "constraint": {
@@ -1532,7 +1705,7 @@
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 11,
+                "size": 10.5,
                 "color": {
                   "fixed": "#f8fafc"
                 }
@@ -1542,9 +1715,9 @@
               "name": "n2_pt",
               "type": "rectangle",
               "placement": {
-                "left": 768,
-                "top": 172,
-                "width": 88,
+                "left": 798,
+                "top": 168,
+                "width": 94,
                 "height": 48
               },
               "constraint": {
@@ -1569,6 +1742,152 @@
                 },
                 "align": "center",
                 "valign": "middle",
+                "size": 10.5,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              }
+            },
+            {
+              "name": "a_pg",
+              "type": "rectangle",
+              "placement": {
+                "left": 360,
+                "top": 244,
+                "width": 1,
+                "height": 1
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0
+              },
+              "config": {
+                "text": {
+                  "fixed": ""
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 12,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 0,
+                    "y": -1
+                  },
+                  "target": {
+                    "x": 0,
+                    "y": 1
+                  },
+                  "targetName": "pg_zone",
+                  "color": {
+                    "fixed": "#ff3358"
+                  },
+                  "size": {
+                    "fixed": 2
+                  }
+                }
+              ]
+            },
+            {
+              "name": "a_kf",
+              "type": "rectangle",
+              "placement": {
+                "left": 625,
+                "top": 244,
+                "width": 1,
+                "height": 1
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0
+              },
+              "config": {
+                "text": {
+                  "fixed": ""
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 12,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 0,
+                    "y": -1
+                  },
+                  "target": {
+                    "x": 0,
+                    "y": 1
+                  },
+                  "targetName": "kafka_zone",
+                  "color": {
+                    "fixed": "#ff3358"
+                  },
+                  "size": {
+                    "fixed": 2
+                  }
+                }
+              ]
+            },
+            {
+              "name": "pg_zone",
+              "type": "rectangle",
+              "placement": {
+                "left": 220,
+                "top": 284,
+                "width": 280,
+                "height": 130
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#101522"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#ff3358"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "PostgreSQL 17 HA (Quorum · 3 Replicas)"
+                },
+                "align": "center",
+                "valign": "top",
                 "size": 11,
                 "color": {
                   "fixed": "#f8fafc"
@@ -1576,13 +1895,13 @@
               }
             },
             {
-              "name": "pg_box",
+              "name": "pg_m",
               "type": "rectangle",
               "placement": {
-                "left": 220,
-                "top": 290,
-                "width": 208,
-                "height": 102
+                "left": 232,
+                "top": 316,
+                "width": 80,
+                "height": 84
               },
               "constraint": {
                 "horizontal": "left",
@@ -1590,36 +1909,148 @@
               },
               "background": {
                 "color": {
-                  "field": "pg_up",
+                  "field": "pg_master",
                   "fixed": "#141824"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#ff3358"
+                  "fixed": "#22c55e"
                 },
                 "width": 1.5
               },
               "config": {
                 "text": {
-                  "fixed": "PostgreSQL 17 HA\n3 Replicas (Quorum)\nIdempotency + ACID"
+                  "fixed": "DB 1\nMaster\n10.20.0.5\nR/W"
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 12,
+                "size": 10,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "pg_r1",
+                  "color": {
+                    "fixed": "#cbd5e1"
+                  },
+                  "size": {
+                    "fixed": 1.5
+                  }
+                }
+              ]
+            },
+            {
+              "name": "pg_r1",
+              "type": "rectangle",
+              "placement": {
+                "left": 320,
+                "top": 316,
+                "width": 80,
+                "height": 84
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "pg_rep1",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#64748b"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "DB 2\nReplica\n10.20.0.7\nSync"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 10,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "pg_r2",
+                  "color": {
+                    "fixed": "#cbd5e1"
+                  },
+                  "size": {
+                    "fixed": 1.5
+                  }
+                }
+              ]
+            },
+            {
+              "name": "pg_r2",
+              "type": "rectangle",
+              "placement": {
+                "left": 408,
+                "top": 316,
+                "width": 80,
+                "height": 84
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "pg_rep2",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#64748b"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "DB 3\nReplica\n10.20.0.6\nStandby"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 10,
                 "color": {
                   "fixed": "#f8fafc"
                 }
               }
             },
             {
-              "name": "kafka_box",
+              "name": "kafka_zone",
               "type": "rectangle",
               "placement": {
-                "left": 448,
-                "top": 290,
-                "width": 208,
-                "height": 102
+                "left": 520,
+                "top": 284,
+                "width": 210,
+                "height": 130
               },
               "constraint": {
                 "horizontal": "left",
@@ -1627,8 +2058,7 @@
               },
               "background": {
                 "color": {
-                  "field": "kafka_up",
-                  "fixed": "#141824"
+                  "fixed": "#101522"
                 }
               },
               "border": {
@@ -1639,11 +2069,11 @@
               },
               "config": {
                 "text": {
-                  "fixed": "Apache Kafka\nBuffer & Retry Queue\ncreated · retry · dlq"
+                  "fixed": "Apache Kafka (KRaft)"
                 },
                 "align": "center",
-                "valign": "middle",
-                "size": 12,
+                "valign": "top",
+                "size": 11,
                 "color": {
                   "fixed": "#f8fafc"
                 }
@@ -1669,13 +2099,158 @@
               ]
             },
             {
+              "name": "kafka_status",
+              "type": "rectangle",
+              "placement": {
+                "left": 532,
+                "top": 316,
+                "width": 186,
+                "height": 44
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "kafka_up",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#22c55e"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "Broker Status: LIVE\nBuffer & Retry Queue"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 10.5,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              }
+            },
+            {
+              "name": "k_t1",
+              "type": "rectangle",
+              "placement": {
+                "left": 532,
+                "top": 370,
+                "width": 58,
+                "height": 30
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#1e1522"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#ff3358"
+                },
+                "width": 1
+              },
+              "config": {
+                "text": {
+                  "fixed": "created"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 9.5,
+                "color": {
+                  "fixed": "#fca5a5"
+                }
+              }
+            },
+            {
+              "name": "k_t2",
+              "type": "rectangle",
+              "placement": {
+                "left": 596,
+                "top": 370,
+                "width": 58,
+                "height": 30
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#1e1522"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#f59e0b"
+                },
+                "width": 1
+              },
+              "config": {
+                "text": {
+                  "fixed": "retry"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 9.5,
+                "color": {
+                  "fixed": "#fcd34d"
+                }
+              }
+            },
+            {
+              "name": "k_t3",
+              "type": "rectangle",
+              "placement": {
+                "left": 660,
+                "top": 370,
+                "width": 58,
+                "height": 30
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#1a1f2e"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#64748b"
+                },
+                "width": 1
+              },
+              "config": {
+                "text": {
+                  "fixed": "dlq"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 9.5,
+                "color": {
+                  "fixed": "#cbd5e1"
+                }
+              }
+            },
+            {
               "name": "bank_box",
               "type": "rectangle",
               "placement": {
-                "left": 677,
-                "top": 290,
-                "width": 208,
-                "height": 102
+                "left": 760,
+                "top": 284,
+                "width": 160,
+                "height": 130
               },
               "constraint": {
                 "horizontal": "left",
@@ -1695,134 +2270,24 @@
               },
               "config": {
                 "text": {
-                  "fixed": "External Bank\n(mock-bank)\nTurns RED if broken!"
+                  "fixed": "External Bank\n(mock-bank)\n\nGREEN = OK\nRED = BROKEN"
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 12,
+                "size": 11,
                 "color": {
                   "fixed": "#f8fafc"
                 }
               }
             },
             {
-              "name": "conn_anchor_1",
-              "type": "rectangle",
-              "placement": {
-                "left": 324,
-                "top": 248,
-                "width": 1,
-                "height": 1
-              },
-              "constraint": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 1.5
-              },
-              "config": {
-                "text": {
-                  "fixed": ""
-                },
-                "align": "center",
-                "valign": "middle",
-                "size": 12,
-                "color": {
-                  "fixed": "#f8fafc"
-                }
-              },
-              "connections": [
-                {
-                  "source": {
-                    "x": 0,
-                    "y": -1
-                  },
-                  "target": {
-                    "x": 0,
-                    "y": 1
-                  },
-                  "targetName": "pg_box",
-                  "color": {
-                    "fixed": "#ff3358"
-                  },
-                  "size": {
-                    "fixed": 2
-                  }
-                }
-              ]
-            },
-            {
-              "name": "conn_anchor_2",
-              "type": "rectangle",
-              "placement": {
-                "left": 552,
-                "top": 248,
-                "width": 1,
-                "height": 1
-              },
-              "constraint": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 1.5
-              },
-              "config": {
-                "text": {
-                  "fixed": ""
-                },
-                "align": "center",
-                "valign": "middle",
-                "size": 12,
-                "color": {
-                  "fixed": "#f8fafc"
-                }
-              },
-              "connections": [
-                {
-                  "source": {
-                    "x": 0,
-                    "y": -1
-                  },
-                  "target": {
-                    "x": 0,
-                    "y": 1
-                  },
-                  "targetName": "kafka_box",
-                  "color": {
-                    "fixed": "#ff3358"
-                  },
-                  "size": {
-                    "fixed": 2
-                  }
-                }
-              ]
-            },
-            {
               "name": "obs_zone",
               "type": "rectangle",
               "placement": {
-                "left": 915,
-                "top": 48,
-                "width": 240,
-                "height": 344
+                "left": 956,
+                "top": 46,
+                "width": 220,
+                "height": 368
               },
               "constraint": {
                 "horizontal": "left",
@@ -1830,7 +2295,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#101420"
+                  "fixed": "#0f131f"
                 }
               },
               "border": {
@@ -1855,10 +2320,10 @@
               "name": "prom_box",
               "type": "rectangle",
               "placement": {
-                "left": 932,
-                "top": 84,
-                "width": 206,
-                "height": 82
+                "left": 974,
+                "top": 105,
+                "width": 184,
+                "height": 80
               },
               "constraint": {
                 "horizontal": "left",
@@ -1882,7 +2347,7 @@
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 12,
+                "size": 11,
                 "color": {
                   "fixed": "#f8fafc"
                 }
@@ -1911,10 +2376,10 @@
               "name": "loki_box",
               "type": "rectangle",
               "placement": {
-                "left": 932,
-                "top": 186,
-                "width": 206,
-                "height": 82
+                "left": 974,
+                "top": 212,
+                "width": 184,
+                "height": 78
               },
               "constraint": {
                 "horizontal": "left",
@@ -1938,7 +2403,7 @@
                 },
                 "align": "center",
                 "valign": "middle",
-                "size": 12,
+                "size": 11,
                 "color": {
                   "fixed": "#f8fafc"
                 }
@@ -1967,10 +2432,10 @@
               "name": "am_box",
               "type": "rectangle",
               "placement": {
-                "left": 932,
-                "top": 288,
-                "width": 206,
-                "height": 82
+                "left": 974,
+                "top": 318,
+                "width": 184,
+                "height": 78
               },
               "constraint": {
                 "horizontal": "left",
@@ -1990,7 +2455,7 @@
               },
               "config": {
                 "text": {
-                  "fixed": "Alertmanager → Telegram\nInstant FIRING / RESOLVED"
+                  "fixed": "Alertmanager → TG\nFIRING / RESOLVED"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2009,7 +2474,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 14
+        "y": 16
       },
       "id": 100,
       "title": "1. Payment Traffic, Idempotency & Kafka Workers",
@@ -2024,7 +2489,7 @@
         "h": 7,
         "w": 8,
         "x": 0,
-        "y": 15
+        "y": 17
       },
       "id": 1,
       "targets": [
@@ -2072,7 +2537,7 @@
         "h": 7,
         "w": 4,
         "x": 8,
-        "y": 15
+        "y": 17
       },
       "id": 2,
       "targets": [
@@ -2109,7 +2574,7 @@
         "h": 7,
         "w": 4,
         "x": 12,
-        "y": 15
+        "y": 17
       },
       "id": 3,
       "targets": [
@@ -2130,7 +2595,7 @@
         "h": 7,
         "w": 8,
         "x": 16,
-        "y": 15
+        "y": 17
       },
       "id": 4,
       "targets": [
@@ -2147,7 +2612,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 22
+        "y": 24
       },
       "id": 200,
       "title": "2. Kubernetes HA, Nodes & Autoscaling (HPA)",
@@ -2162,7 +2627,7 @@
         "h": 7,
         "w": 8,
         "x": 0,
-        "y": 23
+        "y": 25
       },
       "id": 5,
       "targets": [
@@ -2183,7 +2648,7 @@
         "h": 7,
         "w": 8,
         "x": 8,
-        "y": 23
+        "y": 25
       },
       "id": 6,
       "targets": [
@@ -2211,7 +2676,7 @@
         "h": 7,
         "w": 8,
         "x": 16,
-        "y": 23
+        "y": 25
       },
       "id": 7,
       "targets": [
@@ -2228,7 +2693,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 30
+        "y": 32
       },
       "id": 300,
       "title": "3. Disk Space (df -h) & Inodes Exhaustion (df -i)",
@@ -2267,7 +2732,7 @@
         "h": 7,
         "w": 12,
         "x": 0,
-        "y": 31
+        "y": 33
       },
       "id": 8,
       "targets": [
@@ -2312,7 +2777,7 @@
         "h": 7,
         "w": 12,
         "x": 12,
-        "y": 31
+        "y": 33
       },
       "id": 9,
       "targets": [
@@ -2329,7 +2794,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 38
+        "y": 40
       },
       "id": 400,
       "title": "4. Live Application Logs (Loki + Promtail)",
@@ -2344,7 +2809,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 39
+        "y": 41
       },
       "id": 10,
       "options": {
