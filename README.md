@@ -1,112 +1,151 @@
-# Zero-Downtime FinTech Lab — Отказоустойчивый агрегатор платежей
+<h1 align="center">Zero-Downtime FinTech Lab</h1>
 
-![Пошаговая схема платёжной архитектуры](./docs/architecture.jpg)
+<p align="center">
+  High-availability payment aggregator & DevSecOps infrastructure lab on <strong>Timeweb Cloud</strong>.<br>
+  Terraform IaC · HA Kubernetes · PostgreSQL HA · Apache Kafka · DevSecOps Jenkins · Prometheus/Grafana/Telegram
+</p>
 
-Учебный production-like стенд мини-агрегатора платежей в **Timeweb Cloud**, собранный с нуля за пару дней: от создания всей облачной инфраструктуры кодом до автоматических проверок безопасности, обновлений без простоя и мониторинга с алертами в Telegram.
+<p align="center">
+  <img alt="Terraform" src="https://img.shields.io/badge/Terraform-IaC-7B42BC?style=flat-square&logo=terraform&logoColor=white">
+  <img alt="Kubernetes" src="https://img.shields.io/badge/Kubernetes-HA_2+_Nodes-14171B?style=flat-square&logo=kubernetes&logoColor=326CE5">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-17_HA-14171B?style=flat-square&logo=postgresql&logoColor=4169E1">
+  <img alt="Apache Kafka" src="https://img.shields.io/badge/Apache_Kafka-Retry_%2B_DLQ-14171B?style=flat-square&logo=apachekafka&logoColor=white">
+  <img alt="Jenkins" src="https://img.shields.io/badge/Jenkins-DevSecOps-E8334A?style=flat-square&logo=jenkins&logoColor=white">
+  <img alt="Prometheus & Grafana" src="https://img.shields.io/badge/Grafana-Loki_%2B_Telegram-14171B?style=flat-square&logo=grafana&logoColor=F46800">
+  <img alt="Python FastAPI" src="https://img.shields.io/badge/FastAPI-Python_3.12-14171B?style=flat-square&logo=fastapi&logoColor=009688">
+</p>
 
----
-
-## Как это работает (простыми словами, по шагам `① → ⑤`)
-
-Представь, что клиент нажимает кнопку **«Оплатить 1000 ₽»**:
-
-1. **① Вход через Load Balancer:** запрос попадает на балансировщик — это единственная точка входа из интернета. Всё остальное спрятано в закрытой приватной сети. Балансировщик отправляет запрос только на **живой** сервер приложения (`payment-api`).
-2. **② Запись в базу данных (их две!):** `payment-api` проверяет уникальный ключ платежа (`Idempotency-Key`) — если клиент случайно нажал кнопку дважды или моргнул интернет, деньги **не спишутся повторно**. Платёж записывается со статусом `PENDING` в основную базу **PostgreSQL Master** и сразу копируется в резервную **PostgreSQL Replica**.
-3. **③ Очередь-буфер в Kafka:** `payment-api` кладёт задачу на проведение платежа в **Apache Kafka** и сразу отвечает клиенту: *«Платёж принят в обработку»*.
-4. **④ Фоновый обработчик (`payment-worker`):** забирает задачу из Kafka и отправляет её во **внешний банк** (`mock-bank`).
-5. **⑤ Результат без потерь:**
-   * Если внешний банк ответил `OK` → статус платежа в базе меняется на `SUCCESS`.
-   * Если внешний банк **лёг или завис** → наше API продолжает спокойно принимать новые платежи, а Kafka сохраняет зависшие задачи в очереди повторов (`payments.retry`) и автоматически допроводит их, как только банк оживёт.
-
----
-
-## Почему система не падает (даже если что-то ломать)
-
-* **Два независимых сервера (Node 1 и Node 2):** копии `payment-api` и `payment-worker` жёстко разнесены по разным серверам (`PodAntiAffinity`). Если умрёт контейнер или целый сервер — весь трафик мгновенно уходит на второй сервер, а Kubernetes сам поднимает замену.
-* **Обновления без единой ошибки (`Graceful Shutdown` + `Readiness Probe`):** при выкатке новой версии старые контейнеры не выключаются, пока новые не ответят «я готов» и пока не завершатся все текущие платежи.
-* **Автоматическое расширение под нагрузкой (`HPA`):** при резком всплеске платежей Kubernetes сам поднимает дополнительные копии API, а после спада нагрузки убирает лишние.
-* **Безопасная выкатка и авто-откат в Jenkins:**
-  1. Проверка на утечки секретов и токенов (**Gitleaks**).
-  2. Проверка кода и тесты (**Ruff + Pytest**), статический анализ уязвимостей (**SAST: Bandit**) и скан Docker-образа (**Trivy**).
-  3. Обратно совместимые миграции БД (**Alembic**): если миграция упала — деплой останавливается, прод не трогается.
-  4. Если миграция прошла, но новый контейнер сломался — Jenkins автоматически делает **`kubectl rollout undo`** (откат назад) с нулевым простоем.
-  5. Динамический скан уже работающего API (**DAST: OWASP ZAP**).
-* **Полный мониторинг и алерты в Telegram:** **Prometheus + Grafana + Loki + Kafka UI** отслеживают транзакции, ошибки `5xx`, очередь Kafka, нагрузку, место на диске (`df -h`) и отдельно **заполнение инодов (`df -i`)** с мгновенными алертами в Telegram.
+<p align="center">
+  <a href="#architecture">Architecture</a> ·
+  <a href="#principles">Principles</a> ·
+  <a href="#devsecops-pipeline">DevSecOps Pipeline</a> ·
+  <a href="#chaos-scenarios">Chaos Scenarios</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#structure">Structure</a>
+</p>
 
 ---
 
-## Что проверено вживую (10 сценариев)
+## Architecture
 
-1. **Упала миграция БД** → Jenkins блокирует деплой, старая версия работает дальше (`5xx = 0%`).
-2. **Сломан новый контейнер при обновлении** → трафик на него не идёт, Jenkins сам откатывает релиз (`0 сек` простоя).
-3. **Обновление прямо под нагрузкой** → `Graceful Shutdown` аккуратно завершает все текущие платежи (`0` ошибок `502/504`).
-4. **Резкий скачок нагрузки** → `HPA` автоматически увеличивает число копий `payment-api`.
-5. **Убийство пода под нагрузкой** → трафик уходит на вторую ноду, Kubernetes поднимает замену, алерт в Telegram.
-6. **Двойное списание (Double Spending)** → 10 параллельных одинаковых `POST /pay` создают ровно **1** транзакцию в БД.
-7. **Падение внешнего банка** → API не падает, очередь видна в Kafka UI и Grafana (`Consumer Lag`), после починки банка все платежи становятся `SUCCESS`.
-8. **Отказ основной БД PostgreSQL** → переключение на резервную реплику без потери подтверждённых платежей.
-9. **Утечка AWS-токена в коде** → `Gitleaks` в Jenkins мгновенно блокирует сборку.
-10. **Переполнение инодов (`df -i`)** → график `Inodes Usage` в Grafana + алерт `HostOutOfInodes` в Telegram задолго до `No space left on device`.
+<p align="center">
+  <img src="docs/architecture.jpg" alt="Zero-Downtime FinTech Payment Architecture — Step-by-Step Flow" width="100%"><br>
+  <sub>Full payment flow ① → ⑤ inside a private Timeweb VPC: Load Balancer → HA Kubernetes → PostgreSQL HA & Kafka → External Bank Gateway, backed by DevSecOps Jenkins and full-stack observability.</sub>
+</p>
+
+### How a payment flows (`① → ⑤`)
+
+1. **① Entry (`Load Balancer` → `payment-api`):** the only public entry point. Traffic is routed exclusively to pods passing `/ready`. Everything else stays inside a private VPC (`10.20.0.0/24`).
+2. **② Idempotent persistence (`PostgreSQL HA`):** `payment-api` checks `UNIQUE(idempotency_key)` to prevent double spending and writes the transaction as `PENDING` to the HA PostgreSQL cluster (Master + Replicas).
+3. **③ Durable buffer (`Apache Kafka`):** the payment event is pushed to `payments.created` and the API immediately responds `202 Accepted` — clients never block on slow or failing external banks.
+4. **④ Background processing (`payment-worker`):** workers on both nodes consume events from Kafka and call the external gateway (`mock-bank`).
+5. **⑤ Resilient delivery:** if the bank responds `200 OK`, status becomes `SUCCESS`. If the bank is down, events move to `payments.retry` with backoff (and `payments.dlq` after max retries) — **zero lost payments**.
 
 ---
 
-## Быстрый запуск локально (Docker Compose)
+## Principles
 
-```bash
-# 1. Поднять Postgres, Kafka, Kafka UI, mock-bank, payment-api и payment-worker
-docker compose up -d --build
+| | Rule | Why |
+| --- | --- | --- |
+| 🛡️ | **No single point of failure** — `PodAntiAffinity`, `PDB (minAvailable: 1)`, `HPA (2→6)` | Even if a pod crashes or an entire node dies under load, traffic shifts seamlessly to the surviving node (`5xx = 0%`). |
+| 🔄 | **Zero-downtime releases** — `maxUnavailable: 0`, `/ready` probes, `preStop` + `Graceful Shutdown` | In-flight payments always finish cleanly before an old container terminates; unhealthy pods never receive traffic. |
+| 💳 | **Strict idempotency** — `Idempotency-Key` header + PostgreSQL `UNIQUE` index | 10 parallel identical `POST /pay` requests create exactly **1** transaction — double spending is impossible. |
+| 📨 | **Decoupled external banks** — Kafka (`created` / `retry` / `dlq`) | External payment gateway outages never take down our API; queued transactions drain automatically upon recovery. |
+| 🔐 | **Shift-left DevSecOps** — Gitleaks, Ruff, Pytest, Bandit, Trivy, OWASP ZAP | Leaked AWS/API tokens or critical code defects block the build before any container is pushed or deployed. |
+| 💾 | **Disk & Inode observability** — both `df -h` and `df -i` (`HostOutOfInodes`) | Catches inode exhaustion early in Grafana & Telegram long before `No space left on device` hits production. |
 
-# 2. Применить миграции БД
-docker compose exec payment-api alembic upgrade head
+---
 
-# 3. Проверить работу платежа
-curl -X POST http://localhost:8000/pay \
-  -H "Content-Type: application/json" \
-  -H "Idempotency-Key: demo-001" \
-  -d '{"amount": 1000, "currency": "RUB", "merchant": "coffee-shop"}'
+## DevSecOps Pipeline
 
-# 4. Посмотреть Kafka UI в браузере
-# http://localhost:8080
+Every push to `main` triggers a 7-stage `Jenkinsfile` via GitHub Webhook:
+
+```text
+GitHub push
+  └─▶ 1. Secret Detection (Gitleaks --redact)   ──❌ Leaked token? Instant fail!
+  └─▶ 2. Lint & Unit Tests (Ruff + Pytest)
+  └─▶ 3. SAST (Bandit)
+  └─▶ 4. Build, Trivy CVE Scan & Push (GHCR)
+  └─▶ 5. DB Migrations (Alembic K8s Job)        ──❌ Bad migration? Prod untouched!
+  └─▶ 6. Rolling Update + Auto-Rollback         ──❌ Unhealthy pod? kubectl rollout undo!
+  └─▶ 7. DAST (OWASP ZAP Baseline Scan)
 ```
 
-## Развёртывание в Timeweb Cloud (Terraform)
+<details>
+<summary><strong>Incident Runbook: What if an AWS / API token leaks into Git?</strong></summary>
+
+1. **Revoke & rotate immediately** at the cloud provider — assume compromise from the first second of push.
+2. **Audit access logs** (e.g., AWS CloudTrail) for unauthorized usage during the exposure window.
+3. **Purge from full Git history** using `git-filter-repo` + force push (a simple follow-up delete commit leaves the secret in history).
+4. **Prevent recurrence:** enforce `Gitleaks` in CI (Stage 1), local `pre-commit` hooks, and GitHub Secret Scanning / Push Protection.
+
+</details>
+
+---
+
+## Chaos Scenarios
+
+All 10 failure & security scenarios can be reproduced via [`tests/demo.sh`](tests/demo.sh):
+
+| # | Scenario | How it is triggered | Verified outcome |
+| --- | --- | --- | --- |
+| **1** | **Broken DB migration** | Push invalid Alembic SQL migration | Jenkins stops at Stage 5; production stays up (`5xx = 0%`). |
+| **2** | **Broken container on release** | Deploy with `FAIL_READINESS=true` | New pod never gets traffic; Jenkins runs `kubectl rollout undo` (`0s` downtime). |
+| **3** | **Deploy under live load** | `demo.sh load` during Rolling Update | `Graceful Shutdown` finishes all in-flight payments (`0` errors `502/504`). |
+| **4** | **Traffic spike (HPA)** | Sustained load burst | Kubernetes HPA scales `payment-api` from `2` → `6` pods automatically. |
+| **5** | **Pod / Node failure** | `kubectl delete pod` under load | Instant failover to Node 2, self-healing pod replacement, Telegram alert. |
+| **6** | **Double spending** | `demo.sh double-spend` (10 parallel identical requests) | Exactly **1** row created in PostgreSQL; 9 duplicates safely blocked. |
+| **7** | **External bank outage** | `demo.sh break-bank` → `fix-bank` | Zero API 5xx; queue visible in Kafka UI & Grafana; all payments drain to `SUCCESS`. |
+| **8** | **Primary DB failover** | HA PostgreSQL failover | Automatic switch to replica with zero loss of committed transactions. |
+| **9** | **Leaked AWS key** | Commit dummy `AKIA...` key | `Gitleaks` immediately fails Stage 1 and blocks deployment. |
+| **10** | **Inode exhaustion (`df -i`)** | Generate burst of empty files | `df -h` barely moves, `Inodes Usage` spikes in Grafana → `HostOutOfInodes` alert in Telegram. |
+
+---
+
+## Quick Start
+
+### Local (Docker Compose)
+
+```bash
+# 1. Start Postgres, Kafka (KRaft), Kafka UI, mock-bank, payment-api & payment-worker
+docker compose up -d --build
+
+# 2. Run Alembic database migrations
+docker compose exec payment-api alembic upgrade head
+
+# 3. Run live chaos demos
+./tests/demo.sh double-spend
+./tests/demo.sh break-bank     # open Kafka UI at http://localhost:8080
+./tests/demo.sh fix-bank
+```
+
+### Cloud (Timeweb Cloud via Terraform)
 
 ```bash
 cd terraform
 cp terraform.tfvars.example terraform.tfvars
-# Вписать свой Timeweb API token (переменная TF_VAR_twc_token) и SSH-ключ
+# Set twc_token & db_password (ignored by .gitignore)
 terraform init
-terraform plan
 terraform apply
 
-# Удалить всю инфраструктуру после тестов (чтобы не тратить баланс)
+# Tear down everything after testing
 terraform destroy
 ```
 
 ---
 
-## Runbook: что делать, если секрет / AWS-ключ всё-таки утёк в Git
-
-1. **Немедленно отозвать и перевыпустить (rotate)** ключ у провайдера — с момента пуша он считается скомпрометированным.
-2. **Проверить аудит-логи** (например, AWS CloudTrail) на подозрительные вызовы.
-3. **Вычистить секрет из всей истории Git** (`git-filter-repo` + force push), а не просто удалить его новым коммитом.
-4. **Закрыть причину системно:** `Gitleaks` в CI (этап 1 в `Jenkinsfile`), локальный `pre-commit` и `GitHub Push Protection`.
-
----
-
-## Структура проекта
+## Structure
 
 ```text
-├── docs/architecture.jpg   # Пошаговая схема архитектуры
+├── docs/architecture.jpg     # Step-by-step architecture diagram
+├── terraform/                # Timeweb Cloud IaC (VPC, HA K8s, PG HA, Kafka, Jenkins VPS)
 ├── app/
-│   ├── payment-api/        # FastAPI: /pay, /health, /ready, /metrics, Graceful Shutdown
-│   ├── payment-worker/     # Kafka consumer + retry + DLQ
-│   ├── mock-bank/          # Имитация внешнего банка с /admin/break и /admin/fix
-│   └── migrations/         # Обратно совместимые миграции Alembic
-├── terraform/              # Вся инфраструктура Timeweb Cloud как код
-├── k8s/                    # Манифесты Kubernetes (AntiAffinity, PDB, HPA, Migration Job)
-├── monitoring/             # Дашборды Grafana (включая df -h / df -i) и алерты Telegram
-├── Jenkinsfile             # DevSecOps CI/CD пайплайн с авто-откатом
-├── docker-compose.yml      # Локальный запуск всего стенда
-└── tests/                  # Юнит-тесты, нагрузочный скрипт и demo.sh
+│   ├── payment-api/          # FastAPI: /pay, /health, /ready, /metrics, Alembic migrations
+│   ├── payment-worker/       # Kafka consumer with retry backoff & DLQ
+│   └── mock-bank/            # External bank simulator (/admin/break, /admin/fix)
+├── k8s/                      # HA manifests (AntiAffinity, PDB, HPA, Migration Job, Ingress)
+├── monitoring/               # Prometheus + Grafana (df -h / df -i) + Loki + Kafka UI + Telegram
+├── Jenkinsfile               # 7-stage DevSecOps pipeline with automatic rollback
+├── docker-compose.yml        # Full local stack
+└── tests/                    # Pytest suite, load_test.py & demo.sh
 ```

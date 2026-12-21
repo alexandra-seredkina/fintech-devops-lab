@@ -55,12 +55,11 @@ data "twc_database_preset" "postgres_preset" {
 }
 
 resource "twc_database_cluster" "postgres" {
-  name                         = "${var.project_name}-pg"
-  type                         = "postgres17"
-  preset_id                    = data.twc_database_preset.postgres_preset.id
-  replications                 = 3
-  is_external_ip               = false
-  is_secure_connection_enabled = true
+  name           = "${var.project_name}-pg"
+  type           = "postgres17"
+  preset_id      = data.twc_database_preset.postgres_preset.id
+  replications   = 3
+  is_external_ip = false
 
   network {
     id = twc_vpc.fintech_vpc.id
@@ -116,11 +115,6 @@ resource "twc_database_instance" "topic_dlq" {
 # ==============================================================================
 # 5. Jenkins DevSecOps Server (VPS + cloud-init auto-setup)
 # ==============================================================================
-data "twc_configurator" "jenkins_cfg" {
-  location    = var.location
-  preset_type = "standard"
-}
-
 data "twc_os" "ubuntu" {
   name    = "ubuntu"
   version = "24.04"
@@ -129,14 +123,8 @@ data "twc_os" "ubuntu" {
 resource "twc_server" "jenkins" {
   name         = "${var.project_name}-jenkins"
   os_id        = data.twc_os.ubuntu.id
+  preset_id    = 2579
   ssh_keys_ids = [twc_ssh_key.admin_key.id]
-
-  configuration {
-    configurator_id = data.twc_configurator.jenkins_cfg.id
-    cpu             = 2
-    ram             = 4096
-    disk            = 40960
-  }
 
   local_network {
     id = twc_vpc.fintech_vpc.id
