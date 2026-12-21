@@ -5,9 +5,9 @@ import time
 from contextlib import asynccontextmanager
 from typing import Optional
 
+import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response, status
 from fastapi.responses import HTMLResponse
-import httpx
 from kafka import KafkaProducer
 from models import Payment
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
