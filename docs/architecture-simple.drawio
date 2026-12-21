@@ -48,11 +48,14 @@
         <mxCell id="n1_p3" value="○ api-5&#xa;OFF" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;dashed=1;fontColor=#888888;fontSize=11;" vertex="1" parent="c_n1">
           <mxGeometry x="164" y="34" width="70" height="40" as="geometry"/>
         </mxCell>
-        <mxCell id="n1_w1" value="● worker-1 (ON)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;fontStyle=1;" vertex="1" parent="c_n1">
-          <mxGeometry x="10" y="84" width="108" height="34" as="geometry"/>
+        <mxCell id="n1_w1" value="● worker-1&#xa;очередь" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontStyle=1;" vertex="1" parent="c_n1">
+          <mxGeometry x="10" y="82" width="70" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="n1_ne" value="● exporter (ON)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="c_n1">
-          <mxGeometry x="126" y="84" width="108" height="34" as="geometry"/>
+        <mxCell id="n1_ne" value="● exporter&#xa;метрики" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="c_n1">
+          <mxGeometry x="87" y="82" width="70" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="n1_pt" value="● promtail&#xa;логи" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="c_n1">
+          <mxGeometry x="164" y="82" width="70" height="38" as="geometry"/>
         </mxCell>
 
         <!-- Node 2 + Pods -->
@@ -68,11 +71,14 @@
         <mxCell id="n2_p3" value="○ api-6&#xa;OFF" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;dashed=1;fontColor=#888888;fontSize=11;" vertex="1" parent="c_n2">
           <mxGeometry x="164" y="34" width="70" height="40" as="geometry"/>
         </mxCell>
-        <mxCell id="n2_w2" value="● worker-2 (ON)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;fontStyle=1;" vertex="1" parent="c_n2">
-          <mxGeometry x="10" y="84" width="108" height="34" as="geometry"/>
+        <mxCell id="n2_w2" value="● worker-2&#xa;очередь" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontStyle=1;" vertex="1" parent="c_n2">
+          <mxGeometry x="10" y="82" width="70" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="n2_ne" value="● exporter (ON)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="c_n2">
-          <mxGeometry x="126" y="84" width="108" height="34" as="geometry"/>
+        <mxCell id="n2_ne" value="● exporter&#xa;метрики" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="c_n2">
+          <mxGeometry x="87" y="82" width="70" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="n2_pt" value="● promtail&#xa;логи" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="c_n2">
+          <mxGeometry x="164" y="82" width="70" height="38" as="geometry"/>
         </mxCell>
 
         <!-- DATA -->
