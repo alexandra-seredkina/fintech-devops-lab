@@ -40,3 +40,4 @@ venv/
 
 # Internal planning notes (keep local if desired, or remove line to publish)
 DEMO_SCRIPT.md
+docker-compose.jenkins.yml

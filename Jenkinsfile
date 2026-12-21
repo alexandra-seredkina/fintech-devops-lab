@@ -5,6 +5,7 @@ pipeline {
         REGISTRY      = "ghcr.io/alexandra-seredkina/fintech-devops-lab"
         K8S_NAMESPACE = "fintech"
         IMAGE_TAG     = "build-${env.BUILD_NUMBER}"
+        PROD_API_URL  = "http://212.113.117.190:32524"
     }
 
     options {
@@ -26,7 +27,7 @@ pipeline {
         stage('2. Lint & Unit Tests') {
             steps {
                 sh '''
-                    docker run --rm -v "$PWD:/src" -w /src python:3.12-slim bash -c "
+                    docker run --rm --volumes-from fintech-jenkins -w "$PWD" python:3.12-slim bash -c "
                         pip install --no-cache-dir -q ruff pytest httpx -r app/payment-api/requirements.txt &&
                         ruff check app tests &&
                         pytest -v tests/test_api.py
@@ -38,7 +39,7 @@ pipeline {
         stage('3. SAST (Bandit)') {
             steps {
                 sh '''
-                    docker run --rm -v "$PWD:/src" -w /src python:3.12-slim bash -c "
+                    docker run --rm --volumes-from fintech-jenkins -w "$PWD" python:3.12-slim bash -c "
                         pip install --no-cache-dir -q bandit &&
                         bandit -r app/ -ll -ii
                     "
@@ -126,7 +127,7 @@ pipeline {
             steps {
                 sh '''
                     mkdir -p zap-reports
-                    docker run --rm -v "$PWD/zap-reports:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+                    docker run --rm --volumes-from fintech-jenkins -w "$PWD/zap-reports" ghcr.io/zaproxy/zaproxy:stable \
                         zap-baseline.py -t "${PROD_API_URL}/health" -r zap-report.html || true
                 '''
                 archiveArtifacts artifacts: 'zap-reports/zap-report.html', allowEmptyArchive: true

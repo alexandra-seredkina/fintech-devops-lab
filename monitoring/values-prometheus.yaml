@@ -1,6 +1,16 @@
 # Helm values for prometheus-community/kube-prometheus-stack
 # Replace TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID via envsubst before helm install
 
+# Disable control-plane scrapers managed by Timeweb Cloud (prevents false-positive alerts)
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+kubeEtcd:
+  enabled: false
+
 prometheus:
   prometheusSpec:
     retention: 7d

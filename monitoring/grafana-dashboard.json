@@ -1,39 +1,108 @@
 {
-  "title": "FinTech Payment Aggregator — Zero-Downtime & Inodes",
+  "title": "FinTech Payment Aggregator — Full Observability",
   "uid": "fintech-zero-downtime",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "5s",
+  "time": { "from": "now-30m", "to": "now" },
   "panels": [
+    {
+      "id": 100,
+      "type": "row",
+      "title": "1. Payment Traffic, Idempotency & Kafka Workers",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }
+    },
     {
       "id": 1,
       "type": "timeseries",
-      "title": "Payment API RPS (Requests/sec)",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "title": "Payment API RPS (POST /pay)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 8, "x": 0, "y": 1 },
       "targets": [
         {
           "expr": "sum(rate(payment_api_http_requests_total{path=\"/pay\"}[30s]))",
-          "legendFormat": "POST /pay RPS"
+          "legendFormat": "POST /pay req/s"
+        },
+        {
+          "expr": "sum(rate(payment_api_http_requests_total[30s]))",
+          "legendFormat": "Total API req/s"
         }
       ]
     },
     {
       "id": 2,
       "type": "stat",
-      "title": "Payment API 5xx Error Rate (%)",
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "title": "HTTP 5xx Error Rate (%)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 4, "x": 8, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 0.5 },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        }
+      },
       "targets": [
         {
-          "expr": "(sum(rate(payment_api_http_requests_total{status=~\"5..\"}[1m])) / clamp_min(sum(rate(payment_api_http_requests_total[1m])), 1)) * 100",
+          "expr": "(sum(rate(payment_api_http_requests_total{status=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(payment_api_http_requests_total[1m])), 1) * 100",
           "legendFormat": "5xx %"
         }
       ]
     },
     {
       "id": 3,
+      "type": "stat",
+      "title": "Double Spends Blocked",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 4, "x": 12, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{ "color": "purple", "value": null }]
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(payment_api_payments_duplicate_total) or vector(0)",
+          "legendFormat": "Duplicates Blocked"
+        }
+      ]
+    },
+    {
+      "id": 4,
       "type": "timeseries",
-      "title": "Kubernetes Running Pods (HPA Scaling)",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "title": "Kafka Worker Outcomes (Success vs Retry vs DLQ)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 8, "x": 16, "y": 1 },
+      "targets": [
+        {
+          "expr": "sum by (outcome) (rate(payment_worker_processed_total[30s]))",
+          "legendFormat": "{{ outcome }}/s"
+        }
+      ]
+    },
+    {
+      "id": 200,
+      "type": "row",
+      "title": "2. Kubernetes HA, Nodes & Autoscaling (HPA)",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 8 }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Running Pods by Deployment (HPA Scaling 2 -> 6)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 8, "x": 0, "y": 9 },
       "targets": [
         {
           "expr": "kube_deployment_status_replicas_available{namespace=\"fintech\"}",
@@ -42,38 +111,117 @@
       ]
     },
     {
-      "id": 4,
-      "type": "timeseries",
-      "title": "Payment Worker Outcomes (Success vs Kafka Retry vs DLQ)",
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "id": 6,
+      "type": "bargauge",
+      "title": "FinTech Pods per Node (PodAntiAffinity)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 8, "x": 8, "y": 9 },
       "targets": [
         {
-          "expr": "sum by (outcome) (rate(payment_worker_processed_total[30s]))",
-          "legendFormat": "{{ outcome }}"
+          "expr": "count by (node) (kube_pod_info{namespace=\"fintech\"})",
+          "legendFormat": "{{ node }}"
         }
       ]
     },
     {
-      "id": 5,
+      "id": 7,
       "type": "timeseries",
-      "title": "Node Disk Space Used % (df -h)",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "title": "Node CPU Usage (%)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 8, "x": 16, "y": 9 },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } },
       "targets": [
         {
-          "expr": "(1 - (node_filesystem_avail_bytes{mountpoint=\"/\"} / node_filesystem_size_bytes{mountpoint=\"/\"})) * 100",
+          "expr": "100 - (avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100)",
+          "legendFormat": "{{ instance }}"
+        }
+      ]
+    },
+    {
+      "id": 300,
+      "type": "row",
+      "title": "3. Disk Space (df -h) & Inodes Exhaustion (df -i)",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 16 }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Disk Space Used % (df -h)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 17 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 70 },
+              { "color": "red", "value": 80 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "(1 - (node_filesystem_avail_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"})) * 100",
           "legendFormat": "{{ instance }} disk %"
         }
       ]
     },
     {
-      "id": 6,
+      "id": 9,
       "type": "timeseries",
-      "title": "Node Inodes Used % (df -i)",
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "title": "Inodes Used % (df -i) — Alert at 80%",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 17 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 70 },
+              { "color": "red", "value": 80 }
+            ]
+          }
+        }
+      },
       "targets": [
         {
-          "expr": "(1 - (node_filesystem_files_free{mountpoint=\"/\"} / node_filesystem_files{mountpoint=\"/\"})) * 100",
+          "expr": "(1 - (node_filesystem_files_free{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"} / node_filesystem_files{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"})) * 100",
           "legendFormat": "{{ instance }} inodes %"
+        }
+      ]
+    },
+    {
+      "id": 400,
+      "type": "row",
+      "title": "4. Live Application Logs (Loki + Promtail)",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 24 }
+    },
+    {
+      "id": 10,
+      "type": "logs",
+      "title": "Live Logs: payment-api, payment-worker & mock-bank (fintech namespace)",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 25 },
+      "options": {
+        "showTime": true,
+        "showLabels": true,
+        "wrapLogMessage": true,
+        "dedupStrategy": "none",
+        "sortOrder": "Descending"
+      },
+      "targets": [
+        {
+          "expr": "{namespace=\"fintech\"}",
+          "refId": "A"
         }
       ]
     }
