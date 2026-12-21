@@ -59,7 +59,26 @@ In one day, I provisioned a real cloud environment on **Timeweb Cloud** via **Te
 
 All screenshots below were captured from the live Timeweb Cloud cluster during real load, failure, and CI/CD runs.
 
-### 1. Live Cluster Topology Map in Grafana (Healthy vs. Live Chaos)
+### 1. Timeweb Cloud Infrastructure (Provisioned via Terraform)
+
+Everything in the `FinTech ZeroDowntime` project was provisioned declaratively from [`terraform/`](terraform/) — HA Kubernetes (2 worker nodes), Managed PostgreSQL 17 HA (3 replicas), Managed Kafka, Load Balancer, and Jenkins VPS inside a private VPC.
+
+<p align="center">
+  <img src="docs/screenshots/timeweb-project-overview.png" alt="Timeweb Cloud Project Overview" width="100%"><br>
+  <sub><strong>Timeweb Cloud project:</strong> Kubernetes HA, PostgreSQL 17 HA, Apache Kafka, Load Balancer, and Jenkins server — all managed by Terraform.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/timeweb-k8s-nodes.png" alt="Timeweb Cloud Kubernetes Worker Nodes" width="100%"><br>
+  <sub><strong>Kubernetes HA worker group (<code>fintech-lab-workers</code>):</strong> 2 separate cloud nodes (<code>10.20.0.10</code> and <code>10.20.0.11</code>) inside the private VPC.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/timeweb-postgres-ha.png" alt="Timeweb Cloud PostgreSQL 17 HA — 3 Replicas" width="100%"><br>
+  <sub><strong>PostgreSQL 17 HA (3 replicas):</strong> live quorum cluster (<code>10.20.0.5</code>, <code>10.20.0.7</code>, <code>10.20.0.6</code>) to prevent split-brain and data loss.</sub>
+</p>
+
+### 2. Live Cluster Topology Map in Grafana (Healthy, Chaos & Kafka Retries)
 
 Built with Grafana's native **Canvas** panel (5-second auto-refresh) backed by live Prometheus queries — showing active pods (`green`), HPA standby slots (`dark grey`), and failing services (`red`), plus all 3 PostgreSQL HA replicas, Kafka, External Bank, and the Prometheus/Loki/Alertmanager stack.
 
@@ -73,7 +92,12 @@ Built with Grafana's native **Canvas** panel (5-second auto-refresh) backed by l
   <sub><strong>Live chaos + scaling test:</strong> <code>worker-1</code> killed on Node 1 (instantly turns <strong>RED</strong> while <code>worker-2</code> keeps draining Kafka), and <code>api-3</code> / <code>api-4</code> light up <strong>GREEN</strong> as active API pods scale to 4.</sub>
 </p>
 
-### 2. Interactive Control Panel & HPA Load Test (`2 → 6` Pods, `0.00%` 5xx)
+<p align="center">
+  <img src="docs/screenshots/grafana-retries-live.png" alt="Grafana Live Map with Kafka Retries and Zero 5xx" width="100%"><br>
+  <sub><strong>After external bank outage test:</strong> 426 Kafka retries processed cleanly, <strong>HTTP 5xx = 0.00%</strong>, and duplicate double-spend attempts blocked.</sub>
+</p>
+
+### 3. Interactive Control Panel & HPA Load Test (`2 → 6` Pods, `0.00%` 5xx)
 
 I added a lightweight control panel directly at `GET /` of `payment-api` to trigger live tests from the browser: single payments, 10× parallel double-spend attacks, 100-payment load bursts, and breaking/fixing the external bank.
 
@@ -87,7 +111,7 @@ I added a lightweight control panel directly at `GET /` of `payment-api` to trig
   <sub>Under sustained load: RPS spikes, <strong>HTTP 5xx stays at 0.00%</strong>, <strong>9 duplicate double-spend attempts blocked</strong>, and Kubernetes HPA scales <code>payment-api</code> from <strong>2 → 6 pods</strong> evenly across both nodes.</sub>
 </p>
 
-### 3. Disk Space (`df -h`) & Inode Exhaustion (`df -i`) Monitoring
+### 4. Disk Space (`df -h`) & Inode Exhaustion (`df -i`) Monitoring
 
 `node-exporter` scrapes host metrics into Prometheus and `promtail` ships container logs into Loki. Both disk usage (`df -h`) and inode usage (`df -i`) are graphed side by side, with `HostOutOfInodes` alerting to Telegram at >80%.
 
@@ -96,7 +120,7 @@ I added a lightweight control panel directly at `GET /` of `payment-api` to trig
   <sub>Dedicated panels for disk capacity (<code>df -h</code>) and inode usage (<code>df -i</code>) across both worker nodes.</sub>
 </p>
 
-### 4. Apache Kafka Topics (`created` / `retry` / `dlq`)
+### 5. Apache Kafka Topics (`created` / `retry` / `dlq`)
 
 <p align="center">
   <img src="docs/screenshots/kafka-ui.png" alt="Kafka UI Topics" width="100%"><br>
