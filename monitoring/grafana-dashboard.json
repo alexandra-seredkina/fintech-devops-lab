@@ -1,23 +1,2032 @@
 {
-  "title": "FinTech Payment Aggregator — Full Observability",
-  "uid": "fintech-zero-downtime",
-  "schemaVersion": 39,
-  "version": 2,
-  "refresh": "5s",
-  "time": { "from": "now-30m", "to": "now" },
+  "id": 350822382411776,
   "panels": [
     {
-      "id": 100,
+      "id": 50,
       "type": "row",
-      "title": "1. Payment Traffic, Idempotency & Kafka Workers",
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }
+      "title": "0. Live Architecture Map (Real-Time Pods, HPA, Kafka, PostgreSQL & Bank)",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "collapsed": false
     },
     {
+      "id": 51,
+      "type": "canvas",
+      "title": "Live FinTech Cluster Map — Watch Pods Light Up Green Under Load",
+      "gridPos": {
+        "h": 13,
+        "w": 24,
+        "x": 0,
+        "y": 1
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(count((kube_pod_status_ready{namespace=\"fintech\", pod=~\"payment-api.*\", condition=\"true\"} == 1) * on(pod) group_left(node) kube_pod_info{namespace=\"fintech\", node=\"worker-10.20.0.10\"}) >= 1) or vector(0)",
+          "instant": true,
+          "legendFormat": "n1_api_1",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "expr": "(count((kube_pod_status_ready{namespace=\"fintech\", pod=~\"payment-api.*\", condition=\"true\"} == 1) * on(pod) group_left(node) kube_pod_info{namespace=\"fintech\", node=\"worker-10.20.0.10\"}) >= 2) or vector(0)",
+          "instant": true,
+          "legendFormat": "n1_api_3",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "C",
+          "expr": "(count((kube_pod_status_ready{namespace=\"fintech\", pod=~\"payment-api.*\", condition=\"true\"} == 1) * on(pod) group_left(node) kube_pod_info{namespace=\"fintech\", node=\"worker-10.20.0.10\"}) >= 3) or vector(0)",
+          "instant": true,
+          "legendFormat": "n1_api_5",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "D",
+          "expr": "count((kube_pod_status_ready{namespace=\"fintech\", pod=~\"payment-worker.*\", condition=\"true\"} == 1) * on(pod) group_left(node) kube_pod_info{namespace=\"fintech\", node=\"worker-10.20.0.10\"}) or vector(0)",
+          "instant": true,
+          "legendFormat": "n1_worker",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "E",
+          "expr": "count((kube_pod_status_ready{namespace=\"monitoring\", pod=~\".*node-exporter.*\", condition=\"true\"} == 1) * on(pod) group_left(node) kube_pod_info{namespace=\"monitoring\", node=\"worker-10.20.0.10\"}) or vector(0)",
+          "instant": true,
+          "legendFormat": "n1_exp",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "F",
+          "expr": "count((kube_pod_status_ready{namespace=\"monitoring\", pod=~\".*promtail.*\", condition=\"true\"} == 1) * on(pod) group_left(node) kube_pod_info{namespace=\"monitoring\", node=\"worker-10.20.0.10\"}) or vector(0)",
+          "instant": true,
+          "legendFormat": "n1_pt",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "G",
+          "expr": "(count((kube_pod_status_ready{namespace=\"fintech\", pod=~\"payment-api.*\", condition=\"true\"} == 1) * on(pod) group_left(node) kube_pod_info{namespace=\"fintech\", node=\"worker-10.20.0.11\"}) >= 1) or vector(0)",
+          "instant": true,
+          "legendFormat": "n2_api_2",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "H",
+          "expr": "(count((kube_pod_status_ready{namespace=\"fintech\", pod=~\"payment-api.*\", condition=\"true\"} == 1) * on(pod) group_left(node) kube_pod_info{namespace=\"fintech\", node=\"worker-10.20.0.11\"}) >= 2) or vector(0)",
+          "instant": true,
+          "legendFormat": "n2_api_4",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "I",
+          "expr": "(count((kube_pod_status_ready{namespace=\"fintech\", pod=~\"payment-api.*\", condition=\"true\"} == 1) * on(pod) group_left(node) kube_pod_info{namespace=\"fintech\", node=\"worker-10.20.0.11\"}) >= 3) or vector(0)",
+          "instant": true,
+          "legendFormat": "n2_api_6",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "J",
+          "expr": "count((kube_pod_status_ready{namespace=\"fintech\", pod=~\"payment-worker.*\", condition=\"true\"} == 1) * on(pod) group_left(node) kube_pod_info{namespace=\"fintech\", node=\"worker-10.20.0.11\"}) or vector(0)",
+          "instant": true,
+          "legendFormat": "n2_worker",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "K",
+          "expr": "count((kube_pod_status_ready{namespace=\"monitoring\", pod=~\".*node-exporter.*\", condition=\"true\"} == 1) * on(pod) group_left(node) kube_pod_info{namespace=\"monitoring\", node=\"worker-10.20.0.11\"}) or vector(0)",
+          "instant": true,
+          "legendFormat": "n2_exp",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "L",
+          "expr": "count((kube_pod_status_ready{namespace=\"monitoring\", pod=~\".*promtail.*\", condition=\"true\"} == 1) * on(pod) group_left(node) kube_pod_info{namespace=\"monitoring\", node=\"worker-10.20.0.11\"}) or vector(0)",
+          "instant": true,
+          "legendFormat": "n2_pt",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "M",
+          "expr": "count(kube_pod_status_ready{namespace=\"fintech\", pod=~\"kafka.*\", condition=\"true\"} == 1) or vector(0)",
+          "instant": true,
+          "legendFormat": "kafka_up",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "N",
+          "expr": "count(kube_pod_status_ready{namespace=\"fintech\", pod=~\"payment-api.*\", condition=\"true\"} == 1) or vector(0)",
+          "instant": true,
+          "legendFormat": "pg_up",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "O",
+          "expr": "(count(kube_pod_status_ready{namespace=\"fintech\", pod=~\"mock-bank.*\", condition=\"true\"} == 1) unless (sum(increase(payment_worker_processed_total{status=\"retry\"}[1m])) > 0)) or vector(0)",
+          "instant": true,
+          "legendFormat": "bank_up",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "P",
+          "expr": "count(kube_pod_status_ready{namespace=\"monitoring\", pod=~\"prometheus-.*\", condition=\"true\"} == 1) or vector(0)",
+          "instant": true,
+          "legendFormat": "prom_up",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "Q",
+          "expr": "count(kube_pod_status_ready{namespace=\"monitoring\", pod=~\"loki-.*\", condition=\"true\"} == 1) or vector(0)",
+          "instant": true,
+          "legendFormat": "loki_up",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "R",
+          "expr": "count(kube_pod_status_ready{namespace=\"monitoring\", pod=~\"alertmanager-.*\", condition=\"true\"} == 1) or vector(0)",
+          "instant": true,
+          "legendFormat": "am_up",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "S",
+          "expr": "round(sum(rate(payment_api_http_requests_total[1m])) or vector(0), 0.1)",
+          "instant": true,
+          "legendFormat": "live_rps",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        },
+        {
+          "refId": "T",
+          "expr": "count(kube_pod_status_ready{namespace=\"fintech\", pod=~\"payment-api.*\", condition=\"true\"} == 1) or vector(0)",
+          "instant": true,
+          "legendFormat": "total_api_pods",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1e2433",
+                "value": null
+              },
+              {
+                "color": "#15803d",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n1_api_1"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#1e2433",
+                      "value": null
+                    },
+                    {
+                      "color": "#15803d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n1_api_3"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#1e2433",
+                      "value": null
+                    },
+                    {
+                      "color": "#15803d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n1_api_5"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#1e2433",
+                      "value": null
+                    },
+                    {
+                      "color": "#15803d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n2_api_2"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#1e2433",
+                      "value": null
+                    },
+                    {
+                      "color": "#15803d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n2_api_4"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#1e2433",
+                      "value": null
+                    },
+                    {
+                      "color": "#15803d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n2_api_6"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#1e2433",
+                      "value": null
+                    },
+                    {
+                      "color": "#15803d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n1_worker"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#991b1b",
+                      "value": null
+                    },
+                    {
+                      "color": "#14532d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n1_exp"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#991b1b",
+                      "value": null
+                    },
+                    {
+                      "color": "#14532d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n1_pt"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#991b1b",
+                      "value": null
+                    },
+                    {
+                      "color": "#14532d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n2_worker"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#991b1b",
+                      "value": null
+                    },
+                    {
+                      "color": "#14532d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n2_exp"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#991b1b",
+                      "value": null
+                    },
+                    {
+                      "color": "#14532d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n2_pt"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#991b1b",
+                      "value": null
+                    },
+                    {
+                      "color": "#14532d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kafka_up"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#991b1b",
+                      "value": null
+                    },
+                    {
+                      "color": "#14532d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pg_up"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#991b1b",
+                      "value": null
+                    },
+                    {
+                      "color": "#14532d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bank_up"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#991b1b",
+                      "value": null
+                    },
+                    {
+                      "color": "#14532d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "prom_up"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#991b1b",
+                      "value": null
+                    },
+                    {
+                      "color": "#14532d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "loki_up"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#991b1b",
+                      "value": null
+                    },
+                    {
+                      "color": "#14532d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "am_up"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#991b1b",
+                      "value": null
+                    },
+                    {
+                      "color": "#14532d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "inlineEditing": false,
+        "showAdvancedTypes": true,
+        "panZoom": false,
+        "root": {
+          "name": "Element 1734800000",
+          "type": "frame",
+          "background": {
+            "color": {
+              "fixed": "#0a0c12"
+            }
+          },
+          "border": {
+            "color": {
+              "fixed": "transparent"
+            }
+          },
+          "placement": {
+            "top": 0,
+            "left": 0,
+            "width": 1180,
+            "height": 410
+          },
+          "constraint": {
+            "horizontal": "left",
+            "vertical": "top"
+          },
+          "elements": [
+            {
+              "name": "legend",
+              "type": "rectangle",
+              "placement": {
+                "left": 15,
+                "top": 8,
+                "width": 1140,
+                "height": 28
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#16111a"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#ff3358"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "LIVE CLUSTER MAP (auto-refresh 5s)   ·   GREEN = Running / Healthy   ·   DARK GREY = HPA Standby (OFF)   ·   RED = Down / Degraded"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 12,
+                "color": {
+                  "fixed": "#fca5a5"
+                }
+              }
+            },
+            {
+              "name": "clients",
+              "type": "rectangle",
+              "placement": {
+                "left": 15,
+                "top": 58,
+                "width": 175,
+                "height": 62
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#1b121c"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#ff3358"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "Clients (Internet)\nPOST /pay"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 12,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 0,
+                    "y": -1
+                  },
+                  "target": {
+                    "x": 0,
+                    "y": 1
+                  },
+                  "targetName": "lb",
+                  "color": {
+                    "fixed": "#ff3358"
+                  },
+                  "size": {
+                    "fixed": 2
+                  }
+                }
+              ]
+            },
+            {
+              "name": "lb",
+              "type": "rectangle",
+              "placement": {
+                "left": 15,
+                "top": 152,
+                "width": 175,
+                "height": 68
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#1d1118"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#ff3358"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "Load Balancer\nNginx Ingress\nHealthy Pods Only"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 11,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "k8s_zone",
+                  "color": {
+                    "fixed": "#cbd5e1"
+                  },
+                  "size": {
+                    "fixed": 2
+                  }
+                }
+              ]
+            },
+            {
+              "name": "rps_label",
+              "type": "rectangle",
+              "placement": {
+                "left": 15,
+                "top": 248,
+                "width": 175,
+                "height": 24
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#111520"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#334155"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "Live Traffic (RPS)"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 11,
+                "color": {
+                  "fixed": "#94a3b8"
+                }
+              }
+            },
+            {
+              "name": "rps_val",
+              "type": "rectangle",
+              "placement": {
+                "left": 15,
+                "top": 272,
+                "width": 175,
+                "height": 42
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#161926"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#ff3358"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "field": "live_rps",
+                  "fixed": "0"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 18,
+                "color": {
+                  "fixed": "#ffffff"
+                }
+              }
+            },
+            {
+              "name": "pods_label",
+              "type": "rectangle",
+              "placement": {
+                "left": 15,
+                "top": 326,
+                "width": 175,
+                "height": 24
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#111520"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#334155"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "Active API Pods (HPA 2→6)"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 11,
+                "color": {
+                  "fixed": "#94a3b8"
+                }
+              }
+            },
+            {
+              "name": "pods_val",
+              "type": "rectangle",
+              "placement": {
+                "left": 15,
+                "top": 350,
+                "width": 175,
+                "height": 42
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#161926"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#22c55e"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "field": "total_api_pods",
+                  "fixed": "0"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 18,
+                "color": {
+                  "fixed": "#ffffff"
+                }
+              }
+            },
+            {
+              "name": "k8s_zone",
+              "type": "rectangle",
+              "placement": {
+                "left": 220,
+                "top": 48,
+                "width": 665,
+                "height": 200
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#101420"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#ff3358"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "Kubernetes HA Cluster  (PodAntiAffinity · PDB · HPA 2→6)"
+                },
+                "align": "center",
+                "valign": "top",
+                "size": 12,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              }
+            },
+            {
+              "name": "node1",
+              "type": "rectangle",
+              "placement": {
+                "left": 236,
+                "top": 80,
+                "width": 308,
+                "height": 154
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#161b29"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#475569"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "Node 1  (worker-10.20.0.10)"
+                },
+                "align": "center",
+                "valign": "top",
+                "size": 11,
+                "color": {
+                  "fixed": "#e2e8f0"
+                }
+              }
+            },
+            {
+              "name": "n1_api1",
+              "type": "rectangle",
+              "placement": {
+                "left": 248,
+                "top": 112,
+                "width": 88,
+                "height": 48
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "n1_api_1",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#64748b"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "api-1"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 12,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              }
+            },
+            {
+              "name": "n1_api3",
+              "type": "rectangle",
+              "placement": {
+                "left": 346,
+                "top": 112,
+                "width": 88,
+                "height": 48
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "n1_api_3",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#475569"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "api-3\n(HPA)"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 11,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              }
+            },
+            {
+              "name": "n1_api5",
+              "type": "rectangle",
+              "placement": {
+                "left": 444,
+                "top": 112,
+                "width": 88,
+                "height": 48
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "n1_api_5",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#475569"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "api-5\n(HPA)"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 11,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              }
+            },
+            {
+              "name": "n1_worker",
+              "type": "rectangle",
+              "placement": {
+                "left": 248,
+                "top": 172,
+                "width": 88,
+                "height": 48
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "n1_worker",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#64748b"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "worker-1\nqueue"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 11,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              }
+            },
+            {
+              "name": "n1_exp",
+              "type": "rectangle",
+              "placement": {
+                "left": 346,
+                "top": 172,
+                "width": 88,
+                "height": 48
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "n1_exp",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#475569"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "exporter\nmetrics"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 11,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              }
+            },
+            {
+              "name": "n1_pt",
+              "type": "rectangle",
+              "placement": {
+                "left": 444,
+                "top": 172,
+                "width": 88,
+                "height": 48
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "n1_pt",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#475569"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "promtail\nlogs"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 11,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              }
+            },
+            {
+              "name": "node2",
+              "type": "rectangle",
+              "placement": {
+                "left": 560,
+                "top": 80,
+                "width": 308,
+                "height": 154
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#161b29"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#475569"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "Node 2  (worker-10.20.0.11)"
+                },
+                "align": "center",
+                "valign": "top",
+                "size": 11,
+                "color": {
+                  "fixed": "#e2e8f0"
+                }
+              }
+            },
+            {
+              "name": "n2_api2",
+              "type": "rectangle",
+              "placement": {
+                "left": 572,
+                "top": 112,
+                "width": 88,
+                "height": 48
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "n2_api_2",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#64748b"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "api-2"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 12,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              }
+            },
+            {
+              "name": "n2_api4",
+              "type": "rectangle",
+              "placement": {
+                "left": 670,
+                "top": 112,
+                "width": 88,
+                "height": 48
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "n2_api_4",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#475569"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "api-4\n(HPA)"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 11,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              }
+            },
+            {
+              "name": "n2_api6",
+              "type": "rectangle",
+              "placement": {
+                "left": 768,
+                "top": 112,
+                "width": 88,
+                "height": 48
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "n2_api_6",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#475569"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "api-6\n(HPA)"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 11,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              }
+            },
+            {
+              "name": "n2_worker",
+              "type": "rectangle",
+              "placement": {
+                "left": 572,
+                "top": 172,
+                "width": 88,
+                "height": 48
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "n2_worker",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#64748b"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "worker-2\nqueue"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 11,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              }
+            },
+            {
+              "name": "n2_exp",
+              "type": "rectangle",
+              "placement": {
+                "left": 670,
+                "top": 172,
+                "width": 88,
+                "height": 48
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "n2_exp",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#475569"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "exporter\nmetrics"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 11,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              }
+            },
+            {
+              "name": "n2_pt",
+              "type": "rectangle",
+              "placement": {
+                "left": 768,
+                "top": 172,
+                "width": 88,
+                "height": 48
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "n2_pt",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#475569"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "promtail\nlogs"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 11,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              }
+            },
+            {
+              "name": "pg_box",
+              "type": "rectangle",
+              "placement": {
+                "left": 220,
+                "top": 290,
+                "width": 208,
+                "height": 102
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "pg_up",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#ff3358"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "PostgreSQL 17 HA\n3 Replicas (Quorum)\nIdempotency + ACID"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 12,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              }
+            },
+            {
+              "name": "kafka_box",
+              "type": "rectangle",
+              "placement": {
+                "left": 448,
+                "top": 290,
+                "width": 208,
+                "height": 102
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "kafka_up",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#ff3358"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "Apache Kafka\nBuffer & Retry Queue\ncreated · retry · dlq"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 12,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "bank_box",
+                  "color": {
+                    "fixed": "#ff3358"
+                  },
+                  "size": {
+                    "fixed": 2
+                  }
+                }
+              ]
+            },
+            {
+              "name": "bank_box",
+              "type": "rectangle",
+              "placement": {
+                "left": 677,
+                "top": 290,
+                "width": 208,
+                "height": 102
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "bank_up",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#ff3358"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "External Bank\n(mock-bank)\nTurns RED if broken!"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 12,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              }
+            },
+            {
+              "name": "conn_anchor_1",
+              "type": "rectangle",
+              "placement": {
+                "left": 324,
+                "top": 248,
+                "width": 1,
+                "height": 1
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": ""
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 12,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 0,
+                    "y": -1
+                  },
+                  "target": {
+                    "x": 0,
+                    "y": 1
+                  },
+                  "targetName": "pg_box",
+                  "color": {
+                    "fixed": "#ff3358"
+                  },
+                  "size": {
+                    "fixed": 2
+                  }
+                }
+              ]
+            },
+            {
+              "name": "conn_anchor_2",
+              "type": "rectangle",
+              "placement": {
+                "left": 552,
+                "top": 248,
+                "width": 1,
+                "height": 1
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": ""
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 12,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 0,
+                    "y": -1
+                  },
+                  "target": {
+                    "x": 0,
+                    "y": 1
+                  },
+                  "targetName": "kafka_box",
+                  "color": {
+                    "fixed": "#ff3358"
+                  },
+                  "size": {
+                    "fixed": 2
+                  }
+                }
+              ]
+            },
+            {
+              "name": "obs_zone",
+              "type": "rectangle",
+              "placement": {
+                "left": 915,
+                "top": 48,
+                "width": 240,
+                "height": 344
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#101420"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#ff3358"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "Observability & Alerts"
+                },
+                "align": "center",
+                "valign": "top",
+                "size": 12,
+                "color": {
+                  "fixed": "#ff5c7a"
+                }
+              }
+            },
+            {
+              "name": "prom_box",
+              "type": "rectangle",
+              "placement": {
+                "left": 932,
+                "top": 84,
+                "width": 206,
+                "height": 82
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "prom_up",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#64748b"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "Prometheus\nMetrics · df -h · df -i"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 12,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 0,
+                    "y": -1
+                  },
+                  "target": {
+                    "x": 0,
+                    "y": 1
+                  },
+                  "targetName": "loki_box",
+                  "color": {
+                    "fixed": "#cbd5e1"
+                  },
+                  "size": {
+                    "fixed": 1.5
+                  }
+                }
+              ]
+            },
+            {
+              "name": "loki_box",
+              "type": "rectangle",
+              "placement": {
+                "left": 932,
+                "top": 186,
+                "width": 206,
+                "height": 82
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "loki_up",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#64748b"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "Loki\nCentralized Pod Logs"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 12,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 0,
+                    "y": -1
+                  },
+                  "target": {
+                    "x": 0,
+                    "y": 1
+                  },
+                  "targetName": "am_box",
+                  "color": {
+                    "fixed": "#ff3358"
+                  },
+                  "size": {
+                    "fixed": 1.5
+                  }
+                }
+              ]
+            },
+            {
+              "name": "am_box",
+              "type": "rectangle",
+              "placement": {
+                "left": 932,
+                "top": 288,
+                "width": 206,
+                "height": 82
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "background": {
+                "color": {
+                  "field": "am_up",
+                  "fixed": "#141824"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#ff3358"
+                },
+                "width": 1.5
+              },
+              "config": {
+                "text": {
+                  "fixed": "Alertmanager → Telegram\nInstant FIRING / RESOLVED"
+                },
+                "align": "center",
+                "valign": "middle",
+                "size": 11,
+                "color": {
+                  "fixed": "#f8fafc"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 14
+      },
+      "id": 100,
+      "title": "1. Payment Traffic, Idempotency & Kafka Workers",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 15
+      },
       "id": 1,
-      "type": "timeseries",
-      "title": "Payment API RPS (POST /pay)",
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "gridPos": { "h": 7, "w": 8, "x": 0, "y": 1 },
       "targets": [
         {
           "expr": "sum(rate(payment_api_http_requests_total{path=\"/pay\"}[30s]))",
@@ -27,203 +2036,341 @@
           "expr": "sum(rate(payment_api_http_requests_total[30s]))",
           "legendFormat": "Total API req/s"
         }
-      ]
+      ],
+      "title": "Payment API RPS (POST /pay)",
+      "type": "timeseries"
     },
     {
-      "id": 2,
-      "type": "stat",
-      "title": "HTTP 5xx Error Rate (%)",
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "gridPos": { "h": 7, "w": 4, "x": 8, "y": 1 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
           "decimals": 2,
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "green", "value": null },
-              { "color": "orange", "value": 0.5 },
-              { "color": "red", "value": 1 }
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.5
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
             ]
-          }
+          },
+          "unit": "percent"
         }
       },
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 8,
+        "y": 15
+      },
+      "id": 2,
       "targets": [
         {
           "expr": "(sum(rate(payment_api_http_requests_total{status=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(payment_api_http_requests_total[1m])), 1) * 100",
           "legendFormat": "5xx %"
         }
-      ]
+      ],
+      "title": "HTTP 5xx Error Rate (%)",
+      "type": "stat"
     },
     {
-      "id": 3,
-      "type": "stat",
-      "title": "Double Spends Blocked",
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "gridPos": { "h": 7, "w": 4, "x": 12, "y": 1 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "thresholds" },
+          "color": {
+            "mode": "thresholds"
+          },
           "thresholds": {
             "mode": "absolute",
-            "steps": [{ "color": "purple", "value": null }]
+            "steps": [
+              {
+                "color": "purple",
+                "value": null
+              }
+            ]
           }
         }
       },
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 12,
+        "y": 15
+      },
+      "id": 3,
       "targets": [
         {
           "expr": "sum(payment_api_payments_duplicate_total) or vector(0)",
           "legendFormat": "Duplicates Blocked"
         }
-      ]
+      ],
+      "title": "Double Spends Blocked",
+      "type": "stat"
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 15
+      },
       "id": 4,
-      "type": "timeseries",
-      "title": "Kafka Worker Outcomes (Success vs Retry vs DLQ)",
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "gridPos": { "h": 7, "w": 8, "x": 16, "y": 1 },
       "targets": [
         {
           "expr": "sum by (outcome) (rate(payment_worker_processed_total[30s]))",
           "legendFormat": "{{ outcome }}/s"
         }
-      ]
+      ],
+      "title": "Kafka Worker Outcomes (Success vs Retry vs DLQ)",
+      "type": "timeseries"
     },
     {
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 22
+      },
       "id": 200,
-      "type": "row",
       "title": "2. Kubernetes HA, Nodes & Autoscaling (HPA)",
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 8 }
+      "type": "row"
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 23
+      },
       "id": 5,
-      "type": "timeseries",
-      "title": "Running Pods by Deployment (HPA Scaling 2 -> 6)",
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "gridPos": { "h": 7, "w": 8, "x": 0, "y": 9 },
       "targets": [
         {
           "expr": "kube_deployment_status_replicas_available{namespace=\"fintech\"}",
           "legendFormat": "{{ deployment }}"
         }
-      ]
+      ],
+      "title": "Running Pods by Deployment (HPA Scaling 2 -> 6)",
+      "type": "timeseries"
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 23
+      },
       "id": 6,
-      "type": "bargauge",
-      "title": "FinTech Pods per Node (PodAntiAffinity)",
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "gridPos": { "h": 7, "w": 8, "x": 8, "y": 9 },
       "targets": [
         {
           "expr": "count by (node) (kube_pod_info{namespace=\"fintech\"})",
           "legendFormat": "{{ node }}"
         }
-      ]
+      ],
+      "title": "FinTech Pods per Node (PodAntiAffinity)",
+      "type": "bargauge"
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "max": 100,
+          "min": 0,
+          "unit": "percent"
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 23
+      },
       "id": 7,
-      "type": "timeseries",
-      "title": "Node CPU Usage (%)",
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "gridPos": { "h": 7, "w": 8, "x": 16, "y": 9 },
-      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } },
       "targets": [
         {
           "expr": "100 - (avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100)",
           "legendFormat": "{{ instance }}"
         }
-      ]
+      ],
+      "title": "Node CPU Usage (%)",
+      "type": "timeseries"
     },
     {
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 30
+      },
       "id": 300,
-      "type": "row",
       "title": "3. Disk Space (df -h) & Inodes Exhaustion (df -i)",
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 16 }
+      "type": "row"
     },
     {
-      "id": 8,
-      "type": "timeseries",
-      "title": "Disk Space Used % (df -h)",
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 17 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
-          "min": 0,
           "max": 100,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "green", "value": null },
-              { "color": "orange", "value": 70 },
-              { "color": "red", "value": 80 }
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
             ]
-          }
+          },
+          "unit": "percent"
         }
       },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 31
+      },
+      "id": 8,
       "targets": [
         {
           "expr": "(1 - (node_filesystem_avail_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"})) * 100",
           "legendFormat": "{{ instance }} disk %"
         }
-      ]
+      ],
+      "title": "Disk Space Used % (df -h)",
+      "type": "timeseries"
     },
     {
-      "id": 9,
-      "type": "timeseries",
-      "title": "Inodes Used % (df -i) — Alert at 80%",
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 17 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
-          "min": 0,
           "max": 100,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "green", "value": null },
-              { "color": "orange", "value": 70 },
-              { "color": "red", "value": 80 }
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
             ]
-          }
+          },
+          "unit": "percent"
         }
       },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 31
+      },
+      "id": 9,
       "targets": [
         {
           "expr": "(1 - (node_filesystem_files_free{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"} / node_filesystem_files{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"})) * 100",
           "legendFormat": "{{ instance }} inodes %"
         }
-      ]
+      ],
+      "title": "Inodes Used % (df -i) — Alert at 80%",
+      "type": "timeseries"
     },
     {
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 38
+      },
       "id": 400,
-      "type": "row",
       "title": "4. Live Application Logs (Loki + Promtail)",
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 24 }
+      "type": "row"
     },
     {
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 39
+      },
       "id": 10,
-      "type": "logs",
-      "title": "Live Logs: payment-api, payment-worker & mock-bank (fintech namespace)",
-      "datasource": { "type": "loki", "uid": "loki" },
-      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 25 },
       "options": {
-        "showTime": true,
-        "showLabels": true,
-        "wrapLogMessage": true,
         "dedupStrategy": "none",
-        "sortOrder": "Descending"
+        "showLabels": true,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
       },
       "targets": [
         {
           "expr": "{namespace=\"fintech\"}",
           "refId": "A"
         }
-      ]
+      ],
+      "title": "Live Logs: payment-api, payment-worker & mock-bank (fintech namespace)",
+      "type": "logs"
     }
-  ]
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "title": "FinTech Payment Aggregator — Full Observability",
+  "uid": "fintech-zero-downtime",
+  "version": 2
 }
