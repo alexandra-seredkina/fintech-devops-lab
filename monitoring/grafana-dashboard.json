@@ -940,7 +940,7 @@
               "config": {
                 "text": {
                   "field": "live_rps",
-                  "fixed": "0"
+                  "mode": "field"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1013,7 +1013,7 @@
               "config": {
                 "text": {
                   "field": "total_api_pods",
-                  "fixed": "0"
+                  "mode": "field"
                 },
                 "align": "center",
                 "valign": "middle",
