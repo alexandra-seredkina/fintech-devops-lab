@@ -23,35 +23,69 @@
 
         <!-- CENTER: CLOUD VPC -->
         <mxCell id="c_vpc" value="Timeweb Cloud (приватная сеть)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fafafa;strokeColor=#999999;dashed=1;fontSize=13;fontStyle=1;spacingTop=6;" vertex="1" parent="1">
-          <mxGeometry x="270" y="105" width="600" height="445" as="geometry"/>
+          <mxGeometry x="270" y="105" width="600" height="465" as="geometry"/>
         </mxCell>
 
         <mxCell id="c_lb" value="Load Balancer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="470" y="140" width="200" height="46" as="geometry"/>
+          <mxGeometry x="470" y="140" width="200" height="44" as="geometry"/>
         </mxCell>
 
         <!-- K8s -->
-        <mxCell id="c_k8s" value="Kubernetes (HPA: 2 → 6 подов)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#eef4ff;strokeColor=#6c8ebf;fontSize=13;fontStyle=1;spacingTop=6;" vertex="1" parent="1">
-          <mxGeometry x="300" y="220" width="540" height="150" as="geometry"/>
+        <mxCell id="c_k8s" value="Kubernetes (HPA: 2 → 6 подов)   |   ● ON — работает   ○ OFF — резерв HPA" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#eef4ff;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="300" y="212" width="540" height="186" as="geometry"/>
         </mxCell>
-        <mxCell id="c_n1" value="Node 1 (Сервер 1)&#xa;payment-api + worker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="325" y="265" width="225" height="80" as="geometry"/>
+
+        <!-- Node 1 + Pods -->
+        <mxCell id="c_n1" value="Node 1 (Сервер 1)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="318" y="252" width="244" height="130" as="geometry"/>
         </mxCell>
-        <mxCell id="c_n2" value="Node 2 (Сервер 2)&#xa;payment-api + worker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="590" y="265" width="225" height="80" as="geometry"/>
+        <mxCell id="n1_p1" value="● api-1&#xa;ON" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;fontStyle=1;" vertex="1" parent="c_n1">
+          <mxGeometry x="10" y="34" width="70" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="n1_p2" value="○ api-3&#xa;OFF" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;dashed=1;fontColor=#888888;fontSize=11;" vertex="1" parent="c_n1">
+          <mxGeometry x="87" y="34" width="70" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="n1_p3" value="○ api-5&#xa;OFF" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;dashed=1;fontColor=#888888;fontSize=11;" vertex="1" parent="c_n1">
+          <mxGeometry x="164" y="34" width="70" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="n1_w1" value="● worker-1 (ON)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;fontStyle=1;" vertex="1" parent="c_n1">
+          <mxGeometry x="10" y="84" width="108" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="n1_ne" value="● exporter (ON)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="c_n1">
+          <mxGeometry x="126" y="84" width="108" height="34" as="geometry"/>
+        </mxCell>
+
+        <!-- Node 2 + Pods -->
+        <mxCell id="c_n2" value="Node 2 (Сервер 2)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="578" y="252" width="244" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="n2_p1" value="● api-2&#xa;ON" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;fontStyle=1;" vertex="1" parent="c_n2">
+          <mxGeometry x="10" y="34" width="70" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="n2_p2" value="○ api-4&#xa;OFF" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;dashed=1;fontColor=#888888;fontSize=11;" vertex="1" parent="c_n2">
+          <mxGeometry x="87" y="34" width="70" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="n2_p3" value="○ api-6&#xa;OFF" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;dashed=1;fontColor=#888888;fontSize=11;" vertex="1" parent="c_n2">
+          <mxGeometry x="164" y="34" width="70" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="n2_w2" value="● worker-2 (ON)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;fontStyle=1;" vertex="1" parent="c_n2">
+          <mxGeometry x="10" y="84" width="108" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="n2_ne" value="● exporter (ON)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="c_n2">
+          <mxGeometry x="126" y="84" width="108" height="34" as="geometry"/>
         </mxCell>
 
         <!-- DATA -->
         <mxCell id="c_pg" value="PostgreSQL HA&#xa;(Master + Replicas)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="325" y="425" width="225" height="85" as="geometry"/>
+          <mxGeometry x="325" y="450" width="225" height="85" as="geometry"/>
         </mxCell>
         <mxCell id="c_kf" value="Apache Kafka&#xa;(очередь + retry)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="590" y="425" width="225" height="85" as="geometry"/>
+          <mxGeometry x="590" y="450" width="225" height="85" as="geometry"/>
         </mxCell>
 
         <!-- EXTERNAL BANK -->
         <mxCell id="c_bank" value="Внешний банк (mock-bank)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;fontSize=13;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="590" y="590" width="225" height="55" as="geometry"/>
+          <mxGeometry x="590" y="605" width="225" height="55" as="geometry"/>
         </mxCell>
 
         <!-- RIGHT: MONITORING -->
