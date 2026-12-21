@@ -1,0 +1,222 @@
+<mxfile host="app.diagrams.net" modified="2026-12-21T19:20:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="arch-flow" name="1. Architecture &amp; Payment Flow">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="820" background="#090B10" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- TITLE -->
+        <mxCell id="title" value="ZERO-DOWNTIME FINTECH PAYMENT ARCHITECTURE (TIMEWEB CLOUD)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#F8FAFC;" vertex="1" parent="1">
+          <mxGeometry x="250" y="16" width="900" height="36" as="geometry"/>
+        </mxCell>
+
+        <!-- CLIENTS -->
+        <mxCell id="clients" value="&lt;b&gt;Clients (Internet)&lt;/b&gt;&lt;br&gt;Browser / Demo UI / Load Test" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#1D1118;strokeColor=#FF3358;strokeWidth=2;fontColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="570" y="66" width="260" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- ZONE 1: CI/CD & IAC -->
+        <mxCell id="zone_cicd" value="CI/CD &amp; DEVSECOPS" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#10121C;strokeColor=#FF3358;strokeWidth=1.5;dashed=1;fontColor=#FF5C7A;fontStyle=1;fontSize=12;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="30" y="150" width="270" height="510" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="github" value="&lt;b&gt;GitHub.com + GHCR&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#94A3B8&quot;&gt;Source Code + Docker Registry&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#161926;strokeColor=#475569;strokeWidth=1.5;fontColor=#F8FAFC;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="55" y="195" width="220" height="75" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="jenkins" value="&lt;b&gt;Jenkins (DevSecOps)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#FF5C7A&quot;&gt;7-Stage Pipeline:&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#CBD5E1&quot;&gt;1. Gitleaks (secrets)&lt;br&gt;2. Ruff + Pytest&lt;br&gt;3. Bandit (SAST)&lt;br&gt;4. Build + Trivy + GHCR&lt;br&gt;5. Alembic Migrations&lt;br&gt;6. Rolling Update + Rollback&lt;br&gt;7. OWASP ZAP (DAST)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#161926;strokeColor=#FF3358;strokeWidth=2;fontColor=#F8FAFC;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="55" y="315" width="220" height="175" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="terraform" value="&lt;b&gt;Terraform (IaC)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#94A3B8&quot;&gt;Creates VPC, K8s, PG HA,&lt;br&gt;Kafka &amp;amp; VPS via Timeweb API&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#161926;strokeColor=#A35BFF;strokeWidth=1.5;fontColor=#F8FAFC;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="55" y="535" width="220" height="95" as="geometry"/>
+        </mxCell>
+
+        <!-- ZONE 2: TIMEWEB VPC -->
+        <mxCell id="zone_vpc" value="TIMEWEB CLOUD — PRIVATE VPC (10.20.0.0/24)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#121018;strokeColor=#FF3358;strokeWidth=2;fontColor=#FF5C7A;fontStyle=1;fontSize=12;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="350" y="150" width="700" height="510" as="geometry"/>
+        </mxCell>
+
+        <!-- Load Balancer -->
+        <mxCell id="lb" value="&lt;b&gt;Load Balancer (Nginx Ingress)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#FCA5A5&quot;&gt;Only public entry · routes to /ready pods only&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#221119;strokeColor=#FF3358;strokeWidth=2;fontColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="530" y="188" width="340" height="54" as="geometry"/>
+        </mxCell>
+
+        <!-- Kubernetes Control Plane -->
+        <mxCell id="k8s_master" value="&lt;b&gt;Kubernetes Control Plane (Managed by Timeweb)&lt;/b&gt; — Brain: schedules pods, HPA (2→6), AntiAffinity, PDB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E1422;strokeColor=#A35BFF;strokeWidth=1.5;fontColor=#E2E8F0;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="375" y="262" width="650" height="36" as="geometry"/>
+        </mxCell>
+
+        <!-- Node 1 -->
+        <mxCell id="node1" value="Node 1 — worker-10.20.0.10" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#161926;strokeColor=#475569;strokeWidth=1.5;fontColor=#E2E8F0;fontStyle=1;fontSize=12;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="375" y="315" width="315" height="165" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="api1" value="&lt;b&gt;payment-api&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#FCA5A5&quot;&gt;FastAPI + UI&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#26131D;strokeColor=#FF3358;strokeWidth=1.5;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="392" y="350" width="135" height="52" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="worker1" value="&lt;b&gt;payment-worker&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#CBD5E1&quot;&gt;Kafka consumer&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1D1A2B;strokeColor=#94A3B8;strokeWidth=1.2;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="538" y="350" width="135" height="52" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="agents1" value="&lt;font color=&quot;#3DDC97&quot;&gt;&lt;b&gt;Agents (containers):&lt;/b&gt; node-exporter (df -h / df -i) · promtail (logs)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#10201C;strokeColor=#3DDC97;strokeWidth=1;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="392" y="416" width="281" height="48" as="geometry"/>
+        </mxCell>
+
+        <!-- Node 2 -->
+        <mxCell id="node2" value="Node 2 — worker-10.20.0.11" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#161926;strokeColor=#475569;strokeWidth=1.5;fontColor=#E2E8F0;fontStyle=1;fontSize=12;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="710" y="315" width="315" height="165" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="api2" value="&lt;b&gt;payment-api&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#FCA5A5&quot;&gt;FastAPI + UI&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#26131D;strokeColor=#FF3358;strokeWidth=1.5;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="727" y="350" width="135" height="52" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="worker2" value="&lt;b&gt;payment-worker&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#CBD5E1&quot;&gt;Kafka consumer&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1D1A2B;strokeColor=#94A3B8;strokeWidth=1.2;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="873" y="350" width="135" height="52" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="agents2" value="&lt;font color=&quot;#3DDC97&quot;&gt;&lt;b&gt;Agents (containers):&lt;/b&gt; node-exporter (df -h / df -i) · promtail (logs)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#10201C;strokeColor=#3DDC97;strokeWidth=1;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="727" y="416" width="281" height="48" as="geometry"/>
+        </mxCell>
+
+        <!-- PostgreSQL HA -->
+        <mxCell id="pg_group" value="PostgreSQL 17 HA (10.20.0.8 — 3 nodes)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#161422;strokeColor=#A35BFF;strokeWidth=1.5;fontColor=#D8B4FE;fontStyle=1;fontSize=12;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="375" y="518" width="315" height="120" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pg_master" value="&lt;b&gt;DB 1: Master&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#FF5C7A&quot;&gt;Read / Write&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#221324;strokeColor=#FF3358;strokeWidth=1.5;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="392" y="555" width="120" height="64" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pg_replica" value="&lt;b&gt;DB 2-3: Replicas&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#94A3B8&quot;&gt;Hot Standby&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#181C2B;strokeColor=#64748B;strokeWidth=1.5;fontColor=#E2E8F0;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="552" y="555" width="120" height="64" as="geometry"/>
+        </mxCell>
+
+        <!-- Kafka -->
+        <mxCell id="kafka" value="&lt;b&gt;Apache Kafka (Event Buffer)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#CBD5E1&quot;&gt;Keeps payments safe if bank fails&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;font color=&quot;#FCA5A5&quot;&gt;[payments.created] · [payments.retry] · [payments.dlq]&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E1419;strokeColor=#FF3358;strokeWidth=1.5;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="710" y="518" width="315" height="120" as="geometry"/>
+        </mxCell>
+
+        <!-- EXTERNAL BANK -->
+        <mxCell id="bank" value="&lt;b&gt;External Bank Gateway (mock-bank)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#FF5C7A&quot;&gt;3rd-party provider · can go down (503)!&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#240F16;strokeColor=#FF3358;strokeWidth=2;dashed=1;fontColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="710" y="705" width="315" height="72" as="geometry"/>
+        </mxCell>
+
+        <!-- ZONE 3: OBSERVABILITY -->
+        <mxCell id="zone_obs" value="OBSERVABILITY &amp; ALERTS" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#10121C;strokeColor=#FF3358;strokeWidth=1.5;dashed=1;fontColor=#FF5C7A;fontStyle=1;fontSize=12;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="150" width="270" height="510" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="prom_loki" value="&lt;b&gt;Prometheus + Loki&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#CBD5E1&quot;&gt;Metrics (Pull 5s) + Logs (Push)&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#FF5C7A&quot;&gt;Disk (df -h) &amp;amp; Inodes (df -i)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#161926;strokeColor=#FF3358;strokeWidth=1.5;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1125" y="195" width="220" height="100" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="grafana" value="&lt;b&gt;Grafana + Kafka UI&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#94A3B8&quot;&gt;Live RPS, 5xx=0%, HPA (2→6),&lt;br&gt;Double Spends, df -i, Queues&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#161926;strokeColor=#475569;strokeWidth=1.5;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1125" y="345" width="220" height="105" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="telegram" value="&lt;b&gt;Alertmanager → Telegram&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#FCA5A5&quot;&gt;Instant FIRING / RESOLVED:&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#CBD5E1&quot;&gt;HostOutOfInodes · 5xx · Pods · Kafka&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#221118;strokeColor=#FF3358;strokeWidth=2;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1125" y="505" width="220" height="115" as="geometry"/>
+        </mxCell>
+
+        <!-- ARROWS -->
+        <mxCell id="e_gh_jk" value="webhook" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#CBD5E1;strokeWidth=1.6;fontColor=#94A3B8;fontSize=11;" edge="1" parent="1" source="github" target="jenkins">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_jk_k8s" value="Deploy + Rollback" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#FF3358;strokeWidth=2;fontColor=#FF5C7A;fontStyle=1;fontSize=11;" edge="1" parent="1" source="jenkins" target="node1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_tf_vpc" value="IaC API" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#A35BFF;strokeWidth=1.6;dashed=1;fontColor=#D8B4FE;fontSize=11;" edge="1" parent="1" source="terraform" target="zone_vpc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_1" value="① POST /pay" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#FF3358;strokeWidth=2.5;fontColor=#FFFFFF;fontStyle=1;fontSize=12;labelBackgroundColor=#FF3358;" edge="1" parent="1" source="clients" target="lb">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_lb_n1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#CBD5E1;strokeWidth=1.6;" edge="1" parent="1" source="lb" target="api1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_lb_n2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#CBD5E1;strokeWidth=1.6;" edge="1" parent="1" source="lb" target="api2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_2" value="② PENDING + Idempotency" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#FF3358;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=11;labelBackgroundColor=#26131D;" edge="1" parent="1" source="api1" target="pg_master">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_pg_sync" value="sync" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#CBD5E1;strokeWidth=1.5;fontColor=#94A3B8;fontSize=10;" edge="1" parent="1" source="pg_master" target="pg_replica">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_3" value="③ Publish" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#FF3358;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=11;labelBackgroundColor=#26131D;" edge="1" parent="1" source="api2" target="kafka">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_4" value="④ Consume" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#3DDC97;strokeWidth=2;fontColor=#3DDC97;fontStyle=1;fontSize=11;labelBackgroundColor=#10201C;" edge="1" parent="1" source="kafka" target="worker2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_5" value="⑤ Charge (fail → Kafka retry)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#FF3358;strokeWidth=2;fontColor=#FCA5A5;fontStyle=1;fontSize=11;labelBackgroundColor=#240F16;" edge="1" parent="1" source="worker2" target="bank">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1038" y="376"/>
+              <mxPoint x="1038" y="741"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_obs_in" value="metrics &amp; logs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748B;strokeWidth=1.5;dashed=1;fontColor=#94A3B8;fontSize=10;" edge="1" parent="1" source="zone_vpc" target="prom_loki">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_pl_gr" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#CBD5E1;strokeWidth=1.6;" edge="1" parent="1" source="prom_loki" target="grafana">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_gr_tg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#FF3358;strokeWidth=1.8;" edge="1" parent="1" source="grafana" target="telegram">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="hpa-scaling" name="2. HPA Autoscaling (2 -&gt; 6 Pods)">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="620" background="#090B10" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="h_title" value="HPA AUTOSCALING: BEFORE vs AFTER LOAD SPIKE (5xx = 0.00%)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#F8FAFC;" vertex="1" parent="1">
+          <mxGeometry x="220" y="20" width="840" height="36" as="geometry"/>
+        </mxCell>
+
+        <!-- BEFORE -->
+        <mxCell id="h_before" value="BEFORE LOAD (Calm: 2 Pods, CPU 3%)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#121622;strokeColor=#3DDC97;strokeWidth=2;fontColor=#3DDC97;fontStyle=1;fontSize=13;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="350" height="440" as="geometry"/>
+        </mxCell>
+        <mxCell id="hb_n1" value="&lt;b&gt;Node 1 (10.20.0.10)&lt;/b&gt;&lt;br&gt;&lt;br&gt;[ payment-api #1 ]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1D131C;strokeColor=#FF3358;fontColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="70" y="150" width="290" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="hb_n2" value="&lt;b&gt;Node 2 (10.20.0.11)&lt;/b&gt;&lt;br&gt;&lt;br&gt;[ payment-api #2 ]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1D131C;strokeColor=#FF3358;fontColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="70" y="320" width="290" height="140" as="geometry"/>
+        </mxCell>
+
+        <!-- TRIGGER -->
+        <mxCell id="h_trigger" value="&lt;b&gt;LOAD SPIKE!&lt;/b&gt;&lt;br&gt;&lt;br&gt;1. Click &quot;Спам нагрузки&quot;&lt;br&gt;2. CPU jumps &gt; 20% (113%)&lt;br&gt;3. metrics-server alerts HPA&lt;br&gt;4. HPA scales pods: 2 → 6&lt;br&gt;5. Load Balancer routes traffic&lt;br&gt;with &lt;font color=&quot;#3DDC97&quot;&gt;&lt;b&gt;0.00% 5xx errors&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#241118;strokeColor=#FF3358;strokeWidth=2;fontColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="460" y="195" width="330" height="220" as="geometry"/>
+        </mxCell>
+
+        <!-- AFTER -->
+        <mxCell id="h_after" value="AFTER LOAD (HPA Scaled: 6 Pods Across 2 Nodes)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#121622;strokeColor=#FF3358;strokeWidth=2;fontColor=#FF5C7A;fontStyle=1;fontSize=13;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="860" y="90" width="370" height="440" as="geometry"/>
+        </mxCell>
+        <mxCell id="ha_n1" value="&lt;b&gt;Node 1 (10.20.0.10)&lt;/b&gt;&lt;br&gt;&lt;br&gt;[ api #1 ]  &lt;font color=&quot;#3DDC97&quot;&gt;[ +api #3 ]  [ +api #5 ]&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1D131C;strokeColor=#3DDC97;fontColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="890" y="150" width="310" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="ha_n2" value="&lt;b&gt;Node 2 (10.20.0.11)&lt;/b&gt;&lt;br&gt;&lt;br&gt;[ api #2 ]  &lt;font color=&quot;#3DDC97&quot;&gt;[ +api #4 ]  [ +api #6 ]&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1D131C;strokeColor=#3DDC97;fontColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="890" y="320" width="310" height="140" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="he1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#FF3358;strokeWidth=2.5;" edge="1" parent="1" source="h_before" target="h_trigger">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="he2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#3DDC97;strokeWidth=2.5;" edge="1" parent="1" source="h_trigger" target="h_after">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
