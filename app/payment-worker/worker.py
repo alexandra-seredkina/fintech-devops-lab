@@ -1,9 +1,9 @@
-from datetime import datetime, timezone
 import json
 import logging
 import os
 import signal
 import time
+from datetime import datetime, timezone
 
 import httpx
 from kafka import KafkaConsumer, KafkaProducer

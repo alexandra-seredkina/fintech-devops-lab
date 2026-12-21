@@ -2,13 +2,13 @@
 """Zero-dependency load, double-spend, and bank-outage test runner."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import sys
 import time
 import urllib.error
 import urllib.request
 import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 
 def http_json(method: str, url: str, payload: dict | None = None, headers: dict | None = None):

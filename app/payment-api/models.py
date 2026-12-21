@@ -1,6 +1,6 @@
+import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
-import uuid
 
 from sqlalchemy import Column, DateTime, Integer, Numeric, String, Text
 from sqlalchemy.orm import DeclarativeBase
