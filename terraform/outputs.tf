@@ -8,22 +8,38 @@ output "k8s_cluster_id" {
   value       = twc_k8s_cluster.fintech_k8s.id
 }
 
+output "kubeconfig" {
+  description = "Kubernetes kubeconfig (save via: terraform output -raw kubeconfig > ../kubeconfig.yaml)"
+  value       = twc_k8s_cluster.fintech_k8s.kubeconfig
+  sensitive   = true
+}
+
 output "jenkins_ip" {
   description = "Public IP of Jenkins DevSecOps VPS"
-  value       = try(twc_server.jenkins.ips[0].ip, "pending")
+  value       = twc_server.jenkins.main_ipv4
 }
 
 output "jenkins_url" {
   description = "Jenkins Web UI URL"
-  value       = "http://${try(twc_server.jenkins.ips[0].ip, "pending")}:8080"
+  value       = "http://${twc_server.jenkins.main_ipv4}:8080"
 }
 
 output "postgres_cluster_id" {
-  description = "Managed PostgreSQL cluster ID"
+  description = "Managed PostgreSQL HA cluster ID"
   value       = twc_database_cluster.postgres.id
+}
+
+output "postgres_networks" {
+  description = "Managed PostgreSQL network addresses"
+  value       = twc_database_cluster.postgres.networks
 }
 
 output "kafka_cluster_id" {
   description = "Managed Apache Kafka cluster ID"
   value       = twc_database_cluster.kafka.id
+}
+
+output "kafka_networks" {
+  description = "Managed Kafka network addresses"
+  value       = twc_database_cluster.kafka.networks
 }

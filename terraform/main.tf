@@ -33,7 +33,7 @@ resource "twc_k8s_cluster" "fintech_k8s" {
   description    = "HA Kubernetes cluster for FinTech payment aggregator"
   version        = var.k8s_version
   network_driver = "calico"
-  ingress        = true
+  network_id     = twc_vpc.fintech_vpc.id
   preset_id      = data.twc_k8s_preset.master_preset.id
 }
 
@@ -45,7 +45,7 @@ resource "twc_k8s_node_group" "workers" {
 }
 
 # ==============================================================================
-# 3. Managed PostgreSQL (HA: Primary + Synchronous Replica)
+# 3. Managed PostgreSQL (HA Cluster: Master + Replicas inside Private VPC)
 # ==============================================================================
 data "twc_database_preset" "postgres_preset" {
   location = var.location
@@ -58,20 +58,20 @@ resource "twc_database_cluster" "postgres" {
   name                         = "${var.project_name}-pg"
   type                         = "postgres17"
   preset_id                    = data.twc_database_preset.postgres_preset.id
+  replications                 = 3
   is_external_ip               = false
   is_secure_connection_enabled = true
 
-  disk_autoscaling {
-    is_enabled        = true
-    step_size         = 10240
-    threshold_percent = 85
+  network {
+    id = twc_vpc.fintech_vpc.id
   }
 }
 
 resource "twc_database_user" "fintech_user" {
   cluster_id = twc_database_cluster.postgres.id
-  name       = var.db_user
+  login      = var.db_user
   password   = var.db_password
+  privileges = ["SELECT", "INSERT", "UPDATE", "DELETE", "CREATE", "DROP", "ALTER", "INDEX", "REFERENCES"]
 }
 
 resource "twc_database_instance" "fintech_db" {
@@ -80,7 +80,7 @@ resource "twc_database_instance" "fintech_db" {
 }
 
 # ==============================================================================
-# 4. Managed Apache Kafka (Payment Buffer + Retry + DLQ Topics)
+# 4. Managed Apache Kafka (Payment Buffer + Retry + DLQ Topics in Private VPC)
 # ==============================================================================
 data "twc_database_preset" "kafka_preset" {
   location = var.location
@@ -88,9 +88,14 @@ data "twc_database_preset" "kafka_preset" {
 }
 
 resource "twc_database_cluster" "kafka" {
-  name      = "${var.project_name}-kafka"
-  type      = "kafka"
-  preset_id = data.twc_database_preset.kafka_preset.id
+  name           = "${var.project_name}-kafka"
+  type           = "kafka"
+  preset_id      = data.twc_database_preset.kafka_preset.id
+  is_external_ip = false
+
+  network {
+    id = twc_vpc.fintech_vpc.id
+  }
 }
 
 resource "twc_database_instance" "topic_created" {
@@ -113,7 +118,7 @@ resource "twc_database_instance" "topic_dlq" {
 # ==============================================================================
 data "twc_configurator" "jenkins_cfg" {
   location    = var.location
-  preset_type = "universal"
+  preset_type = "standard"
 }
 
 data "twc_os" "ubuntu" {
@@ -122,15 +127,19 @@ data "twc_os" "ubuntu" {
 }
 
 resource "twc_server" "jenkins" {
-  name        = "${var.project_name}-jenkins"
-  os_id       = data.twc_os.ubuntu.id
-  ssh_keys_id = [twc_ssh_key.admin_key.id]
+  name         = "${var.project_name}-jenkins"
+  os_id        = data.twc_os.ubuntu.id
+  ssh_keys_ids = [twc_ssh_key.admin_key.id]
 
   configuration {
     configurator_id = data.twc_configurator.jenkins_cfg.id
     cpu             = 2
     ram             = 4096
     disk            = 40960
+  }
+
+  local_network {
+    id = twc_vpc.fintech_vpc.id
   }
 
   cloud_init = file("${path.module}/cloud-init/jenkins.yaml")
