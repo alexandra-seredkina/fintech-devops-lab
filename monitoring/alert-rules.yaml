@@ -1,0 +1,67 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: fintech-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: fintech-infrastructure-and-inodes
+      rules:
+        - alert: HostOutOfInodes
+          expr: |
+            (1 - (node_filesystem_files_free{fstype!~"tmpfs|overlay"} / node_filesystem_files{fstype!~"tmpfs|overlay"})) * 100 > 80
+          for: 30s
+          labels:
+            severity: critical
+          annotations:
+            summary: "Inodes usage > 80% on {{ $labels.instance }} ({{ $labels.mountpoint }})"
+            description: "df -i exhaustion risk! Free inodes are running low even if disk space (df -h) looks fine."
+
+        - alert: HostDiskSpaceLow
+          expr: |
+            (1 - (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"})) * 100 > 80
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Disk space > 80% on {{ $labels.instance }} ({{ $labels.mountpoint }})"
+            description: "df -h shows less than 20% free space remaining."
+
+    - name: fintech-payments-and-ha
+      rules:
+        - alert: PaymentApiHigh5xxRate
+          expr: |
+            (
+              sum(rate(payment_api_http_requests_total{status=~"5.."}[1m]))
+              /
+              clamp_min(sum(rate(payment_api_http_requests_total[1m])), 1)
+            ) * 100 > 1
+          for: 30s
+          labels:
+            severity: critical
+          annotations:
+            summary: "Payment API 5xx error rate > 1%"
+            description: "Current 5xx rate is {{ $value | printf \"%.2f\" }}%."
+
+        - alert: PaymentPodNotReady
+          expr: |
+            kube_deployment_status_replicas_available{namespace="fintech",deployment=~"payment-api|payment-worker"}
+            < kube_deployment_spec_replicas{namespace="fintech",deployment=~"payment-api|payment-worker"}
+          for: 20s
+          labels:
+            severity: warning
+          annotations:
+            summary: "Deployment {{ $labels.deployment }} has unavailable pods"
+            description: "Available replicas dropped below desired count; Kubernetes is self-healing."
+
+        - alert: PaymentWorkerHighRetryRate
+          expr: |
+            sum(rate(payment_worker_processed_total{outcome="retry"}[1m])) > 0.2
+          for: 20s
+          labels:
+            severity: warning
+          annotations:
+            summary: "External bank gateway degraded — Kafka retries growing"
+            description: "Workers are retrying payments via Kafka payments.retry topic."

@@ -1,0 +1,67 @@
+#cloud-config
+package_update: true
+package_upgrade: false
+
+packages:
+  - ca-certificates
+  - curl
+  - gnupg
+  - git
+  - jq
+  - python3
+  - python3-pip
+  - python3-venv
+
+write_files:
+  - path: /etc/docker/daemon.json
+    content: |
+      {
+        "log-driver": "json-file",
+        "log-opts": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      }
+
+  - path: /etc/cron.daily/docker-cleanup
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      # Prevent disk & inode (df -i) exhaustion from dangling Docker build layers
+      docker system prune -af --filter "until=48h" >/dev/null 2>&1 || true
+
+  - path: /opt/jenkins/docker-compose.yml
+    content: |
+      services:
+        jenkins:
+          image: jenkins/jenkins:lts-jdk21
+          container_name: jenkins
+          restart: unless-stopped
+          user: root
+          ports:
+            - "8080:8080"
+            - "50000:50000"
+          volumes:
+            - jenkins_home:/var/jenkins_home
+            - /var/run/docker.sock:/var/run/docker.sock
+            - /usr/bin/docker:/usr/bin/docker
+            - /usr/local/bin/kubectl:/usr/local/bin/kubectl
+            - /usr/local/bin/gitleaks:/usr/local/bin/gitleaks
+            - /usr/local/bin/trivy:/usr/local/bin/trivy
+      volumes:
+        jenkins_home:
+
+runcmd:
+  # Install Docker
+  - curl -fsSL https://get.docker.com | sh
+  - systemctl enable --now docker
+  # Install kubectl
+  - curl -fsSL "https://dl.k8s.io/release/$(curl -Ls https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" -o /usr/local/bin/kubectl
+  - chmod +x /usr/local/bin/kubectl
+  # Install Gitleaks (Secret Detection)
+  - curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar -xz -C /usr/local/bin gitleaks
+  - chmod +x /usr/local/bin/gitleaks
+  # Install Trivy (Container & IaC vulnerability scanner)
+  - curl -fsSL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+  # Start Jenkins
+  - cd /opt/jenkins && docker compose up -d
