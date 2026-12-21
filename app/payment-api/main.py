@@ -29,12 +29,11 @@ KAFKA_TOPIC_CREATED = os.getenv("KAFKA_TOPIC_CREATED", "payments.created")
 APP_VERSION = os.getenv("APP_VERSION", "1.0.0")
 FAIL_READINESS = os.getenv("FAIL_READINESS", "false").lower() == "true"
 
-engine = create_engine(
-    DATABASE_URL,
-    pool_pre_ping=True,
-    pool_size=10,
-    max_overflow=20,
-)
+_engine_kwargs: dict = {"pool_pre_ping": True}
+if not DATABASE_URL.startswith("sqlite"):
+    _engine_kwargs.update({"pool_size": 10, "max_overflow": 20})
+
+engine = create_engine(DATABASE_URL, **_engine_kwargs)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 # Prometheus metrics
