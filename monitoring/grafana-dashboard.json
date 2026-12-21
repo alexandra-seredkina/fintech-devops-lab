@@ -2653,11 +2653,11 @@
       "id": 6,
       "targets": [
         {
-          "expr": "count by (node) (kube_pod_info{namespace=\"fintech\"})",
+          "expr": "count(kube_pod_info{namespace=\"fintech\", pod=~\"payment-api.*|payment-worker.*\"}) by (node)",
           "legendFormat": "{{ node }}"
         }
       ],
-      "title": "FinTech Pods per Node (PodAntiAffinity)",
+      "title": "App Pods per Node — payment-api + payment-worker (PodAntiAffinity)",
       "type": "bargauge"
     },
     {
