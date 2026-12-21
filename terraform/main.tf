@@ -35,6 +35,10 @@ resource "twc_k8s_cluster" "fintech_k8s" {
   network_driver = "calico"
   network_id     = twc_vpc.fintech_vpc.id
   preset_id      = data.twc_k8s_preset.master_preset.id
+
+  lifecycle {
+    ignore_changes = [name]
+  }
 }
 
 resource "twc_k8s_node_group" "workers" {
@@ -64,13 +68,17 @@ resource "twc_database_cluster" "postgres" {
   network {
     id = twc_vpc.fintech_vpc.id
   }
+
+  lifecycle {
+    ignore_changes = [name]
+  }
 }
 
 resource "twc_database_user" "fintech_user" {
   cluster_id = twc_database_cluster.postgres.id
   login      = var.db_user
   password   = var.db_password
-  privileges = ["SELECT", "INSERT", "UPDATE", "DELETE", "CREATE", "DROP", "ALTER", "INDEX", "REFERENCES"]
+  privileges = ["SELECT", "INSERT", "UPDATE", "DELETE", "CREATE", "TRUNCATE", "REFERENCES", "TRIGGER", "TEMPORARY"]
 }
 
 resource "twc_database_instance" "fintech_db" {
@@ -94,6 +102,10 @@ resource "twc_database_cluster" "kafka" {
 
   network {
     id = twc_vpc.fintech_vpc.id
+  }
+
+  lifecycle {
+    ignore_changes = [name]
   }
 }
 
@@ -123,12 +135,8 @@ data "twc_os" "ubuntu" {
 resource "twc_server" "jenkins" {
   name         = "${var.project_name}-jenkins"
   os_id        = data.twc_os.ubuntu.id
-  preset_id    = 2579
+  preset_id    = 4801
   ssh_keys_ids = [twc_ssh_key.admin_key.id]
-
-  local_network {
-    id = twc_vpc.fintech_vpc.id
-  }
 
   cloud_init = file("${path.module}/cloud-init/jenkins.yaml")
 }

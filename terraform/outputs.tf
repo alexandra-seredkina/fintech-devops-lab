@@ -16,12 +16,12 @@ output "kubeconfig" {
 
 output "jenkins_ip" {
   description = "Public IP of Jenkins DevSecOps VPS"
-  value       = twc_server.jenkins.main_ipv4
+  value       = coalesce(twc_server.jenkins.main_ipv4, "pending")
 }
 
 output "jenkins_url" {
   description = "Jenkins Web UI URL"
-  value       = "http://${twc_server.jenkins.main_ipv4}:8080"
+  value       = "http://${coalesce(twc_server.jenkins.main_ipv4, "pending")}:8080"
 }
 
 output "postgres_cluster_id" {
