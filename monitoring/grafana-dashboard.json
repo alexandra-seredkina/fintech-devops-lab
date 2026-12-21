@@ -206,7 +206,7 @@
         },
         {
           "refId": "O",
-          "expr": "(count(kube_pod_status_ready{namespace=\"fintech\", pod=~\"mock-bank.*\", condition=\"true\"} == 1) unless (sum(increase(payment_worker_processed_total{status=\"retry\"}[1m])) > 0)) or vector(0)",
+          "expr": "(count(kube_pod_status_ready{namespace=\"fintech\", pod=~\"mock-bank.*\", condition=\"true\"} == 1) unless (sum(increase(payment_worker_processed_total{outcome=\"retry\"}[1m])) > 0)) or vector(0)",
           "instant": true,
           "legendFormat": "bank_up",
           "datasource": {
@@ -272,7 +272,7 @@
         },
         {
           "refId": "U",
-          "expr": "sum(payment_worker_processed_total{status=\"retry\"}) or vector(0)",
+          "expr": "sum(payment_worker_processed_total{outcome=\"retry\"}) or vector(0)",
           "instant": true,
           "legendFormat": "kafka_retries",
           "datasource": {
