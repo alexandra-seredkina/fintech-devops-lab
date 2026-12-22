@@ -6,6 +6,7 @@
 </p>
 
 <p align="center">
+  <a href="https://www.youtube.com/watch?v=YXM0JoLv6lE"><img alt="YouTube Demo" src="https://img.shields.io/badge/YouTube-Live_Demo-FF0000?style=flat-square&logo=youtube&logoColor=white"></a>
   <img alt="Terraform" src="https://img.shields.io/badge/Terraform-IaC-7B42BC?style=flat-square&logo=terraform&logoColor=white">
   <img alt="Kubernetes" src="https://img.shields.io/badge/Kubernetes-HA_2_Nodes-14171B?style=flat-square&logo=kubernetes&logoColor=326CE5">
   <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-17_HA_(3_Replicas)-14171B?style=flat-square&logo=postgresql&logoColor=4169E1">
@@ -22,6 +23,17 @@
   <a href="#devsecops-pipeline">DevSecOps Pipeline</a> ·
   <a href="#chaos-scenarios">Chaos Scenarios</a> ·
   <a href="#quick-start">Quick Start</a>
+</p>
+
+---
+
+## Watch the Live Walkthrough
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=YXM0JoLv6lE">
+    <img src="docs/youtube-cover.jpg" alt="Watch Zero-Downtime FinTech DevOps Live Cloud Demo on YouTube" width="85%">
+  </a><br>
+  <sub>▶ <a href="https://www.youtube.com/watch?v=YXM0JoLv6lE"><strong>Watch the full walkthrough on YouTube</strong></a> · Subscribe to my channel: <a href="https://www.youtube.com/@itsec.meowness">@itsec.meowness</a></sub>
 </p>
 
 ---
